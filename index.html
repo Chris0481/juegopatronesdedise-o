@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Página de Prueba - GitHub Pages</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: #0284c7;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    p {
+      color: #94a3b8;
+      line-height: 1.6;
+      margin-bottom: 28px;
+      font-size: 0.95rem;
+    }
+
+    button {
+      background-color: #22c55e;
+      color: #052e16;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    button:hover {
+      background-color: #4ade80;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    #mensaje {
+      margin-top: 20px;
+      font-size: 0.9rem;
+      color: #38bdf8;
+      min-height: 22px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="card">
+    <span class="badge">Despliegue Exitoso</span>
+    <h1>¡Hola desde GitHub Pages!</h1>
+    <p>Si estás viendo esta tarjeta con diseño oscuro y estilos aplicados, tu archivo <strong>index.html</strong> se ha publicado correctamente en internet.</p>
+    
+    <button id="btnPrueba">Probar JavaScript</button>
+    <div id="mensaje"></div>
+  </main>
+
+  <script>
+    const boton = document.getElementById('btnPrueba');
+    const mensaje = document.getElementById('mensaje');
+    let clics = 0;
+
+    boton.addEventListener('click', () => {
+      clics++;
+      mensaje.textContent = `¡Funciona! Has presionado el botón ${clics} ${clics === 1 ? 'vez' : 'veces'}.`;
+    });
+  </script>
+
+</body>
+</html>
