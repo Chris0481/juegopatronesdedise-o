@@ -1,114 +1,2827 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Página de Prueba - GitHub Pages</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Soporte TI 3D - Entrenamiento VR Corporativo</title>
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      user-select: none;
     }
 
-    body {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
-
-    .card {
-      background-color: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 16px;
-      padding: 40px;
-      max-width: 480px;
+    html, body {
       width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #d8d5cf;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f4f6f8;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* Overlay screens (Menu, Instructions, Levels, Level Complete) */
+    .screen-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, rgba(49, 68, 94, 0.88), rgba(28, 40, 56, 0.94));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 24px;
+      backdrop-filter: blur(8px);
+    }
+
+    .screen-overlay.hidden {
+      display: none;
+    }
+
+    .menu-card {
+      width: 100%;
+      max-width: 780px;
+      background: rgba(41, 56, 77, 0.92);
+      border: 1px solid rgba(154, 184, 218, 0.42);
+      border-radius: 16px;
+      padding: 34px 38px;
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.45);
       text-align: center;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
     }
 
-    .badge {
+    .badge-vr {
       display: inline-block;
-      background-color: #0284c7;
-      color: #ffffff;
-      font-size: 0.75rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(98, 169, 219, 0.2);
+      border: 1px solid rgba(98, 169, 219, 0.55);
+      color: #cce8fb;
+      font-size: 12px;
       font-weight: 700;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 6px 12px;
-      border-radius: 9999px;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
     }
 
-    h1 {
-      font-size: 1.75rem;
-      margin-bottom: 12px;
-      color: #ffffff;
+    h1.game-title {
+      font-size: 31px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #f4f6f8;
+      margin-bottom: 10px;
     }
 
-    p {
-      color: #94a3b8;
-      line-height: 1.6;
-      margin-bottom: 28px;
-      font-size: 0.95rem;
+    .game-subtitle {
+      font-size: 13.5px;
+      color: #d2deeb;
+      line-height: 1.5;
+      margin-bottom: 26px;
+      max-width: 620px;
+      margin-left: auto;
+      margin-right: auto;
     }
 
-    button {
-      background-color: #22c55e;
-      color: #052e16;
-      border: none;
-      padding: 12px 24px;
-      font-size: 1rem;
-      font-weight: 600;
-      border-radius: 8px;
+    .menu-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    .btn {
+      padding: 12px 22px;
+      border-radius: 10px;
+      border: 1px solid rgba(154, 184, 218, 0.45);
+      background: rgba(49, 68, 94, 0.9);
+      color: #f4f6f8;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
       cursor: pointer;
-      transition: transform 0.15s ease, background-color 0.2s ease;
+      transition: all 0.16s ease;
     }
 
-    button:hover {
-      background-color: #4ade80;
+    .btn:hover {
+      background: rgba(70, 96, 130, 0.95);
+      border-color: #62a9db;
+      transform: translateY(-1px);
     }
 
-    button:active {
-      transform: scale(0.97);
+    .btn-primary {
+      background: linear-gradient(180deg, #62a9db, #478ec2);
+      border-color: rgba(168, 220, 255, 0.85);
+      color: #f4f6f8;
+      box-shadow: 0 0 14px rgba(85, 199, 243, 0.35);
     }
 
-    #mensaje {
-      margin-top: 20px;
-      font-size: 0.9rem;
-      color: #38bdf8;
-      min-height: 22px;
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #6fb6e8, #559cd0);
+      box-shadow: 0 0 20px rgba(85, 199, 243, 0.55);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    /* Levels Grid */
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 20px 0 24px;
+      text-align: left;
+    }
+
+    .level-card {
+      background: rgba(49, 68, 94, 0.85);
+      border: 1px solid rgba(154, 184, 218, 0.35);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .level-card:hover {
+      border-color: #62a9db;
+      background: rgba(59, 82, 114, 0.92);
+      transform: translateY(-2px);
+    }
+
+    .level-card .lvl-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: #8cc9f0;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .level-card .lvl-name {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #f4f6f8;
+      margin: 4px 0;
+    }
+
+    .level-card .lvl-desc {
+      font-size: 12.5px;
+      color: #c9d6e4;
+    }
+
+    /* Instructions */
+    .instructions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      text-align: left;
+      margin: 18px 0 24px;
+    }
+
+    .instr-box {
+      background: rgba(49, 68, 94, 0.82);
+      border: 1px solid rgba(154, 184, 218, 0.3);
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 13px;
+      color: #dce6f2;
+      line-height: 1.5;
+    }
+
+    .instr-box strong {
+      color: #8cc9f0;
+    }
+
+    /* HUD */
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    #hud.hidden {
+      display: none;
+    }
+
+    /* Top Stats Bar */
+    .hud-top-bar {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 18px;
+      background: rgba(41, 56, 77, 0.86);
+      border: 1px solid rgba(154, 184, 218, 0.42);
+      border-radius: 12px;
+      padding: 8px 20px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25);
+    }
+
+    .hud-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 68px;
+    }
+
+    .hud-stat-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #b6cde3;
+    }
+
+    .hud-stat-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: #f4f6f8;
+    }
+
+    /* Objective Box */
+    .hud-objective {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      max-width: 320px;
+      background: rgba(41, 56, 77, 0.88);
+      border: 1px solid rgba(154, 184, 218, 0.42);
+      border-left: 4px solid #62a9db;
+      border-radius: 10px;
+      padding: 10px 14px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.22);
+    }
+
+    .hud-objective-title {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #8cc9f0;
+      margin-bottom: 4px;
+    }
+
+    .hud-objective-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f4f6f8;
+      line-height: 1.35;
+    }
+
+    /* Area Indicator */
+    .hud-area {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      background: rgba(41, 56, 77, 0.86);
+      border: 1px solid rgba(154, 184, 218, 0.4);
+      border-radius: 9px;
+      padding: 7px 13px;
+      font-size: 12px;
+      color: #d2deeb;
+    }
+
+    .hud-area span {
+      color: #8cc9f0;
+      font-weight: 700;
+    }
+
+    /* Controls hint */
+    .hud-controls-hint {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(41, 56, 77, 0.82);
+      border: 1px solid rgba(154, 184, 218, 0.35);
+      border-radius: 999px;
+      padding: 5px 16px;
+      font-size: 11.5px;
+      color: #d2deeb;
+      white-space: nowrap;
+    }
+
+    /* Minimap */
+    .minimap-wrap {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: rgba(41, 56, 77, 0.88);
+      border: 1px solid rgba(154, 184, 218, 0.42);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.22);
+    }
+
+    .minimap-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      color: #b6cde3;
+      margin-bottom: 5px;
+    }
+
+    #minimap-canvas {
+      border-radius: 6px;
+      background: #233042;
+      border: 1px solid rgba(154, 184, 218, 0.28);
+    }
+
+    /* Crosshair & Interaction Prompt */
+    .crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 9px;
+      height: 9px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 2px solid rgba(244, 246, 248, 0.85);
+      box-shadow: 0 0 4px rgba(41, 56, 77, 0.65);
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .crosshair.active {
+      transform: translate(-50%, -50%) scale(1.4);
+      border-color: #55c7f3;
+      background: rgba(98, 169, 219, 0.38);
+    }
+
+    #interact-prompt {
+      position: absolute;
+      top: calc(50% + 24px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(41, 56, 77, 0.9);
+      border: 1px solid rgba(98, 169, 219, 0.75);
+      border-radius: 9px;
+      padding: 7px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f4f6f8;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.3);
+      display: none;
+      text-align: center;
+    }
+
+    #interact-prompt .sub-label {
+      display: block;
+      font-size: 11px;
       font-weight: 500;
+      color: #b6cde3;
+      margin-top: 2px;
+    }
+
+    /* Pointer Lock Prompt */
+    #pointer-lock-banner {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(41, 56, 77, 0.92);
+      border: 1px solid rgba(98, 169, 219, 0.7);
+      border-radius: 14px;
+      padding: 20px 30px;
+      text-align: center;
+      z-index: 30;
+      cursor: pointer;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.4);
+    }
+
+    #pointer-lock-banner.hidden {
+      display: none;
+    }
+
+    #pointer-lock-banner h3 {
+      color: #f4f6f8;
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    #pointer-lock-banner p {
+      color: #c9d6e4;
+      font-size: 13px;
+    }
+
+    /* Toast Notifications */
+    #toast-container {
+      position: fixed;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      background: rgba(41, 56, 77, 0.94);
+      border: 1px solid rgba(98, 169, 219, 0.7);
+      color: #f4f6f8;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.35);
+      animation: toastIn 0.2s ease;
+    }
+
+    .toast.success {
+      border-color: #4ade80;
+      color: #dcfce7;
+      background: rgba(24, 62, 45, 0.94);
+    }
+
+    .toast.error {
+      border-color: #f87171;
+      color: #fee2e2;
+      background: rgba(74, 28, 32, 0.94);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tablet UI (Floating Corporate Translucent Panel) */
+    #tablet-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 36, 52, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+    }
+
+    #tablet-overlay.hidden {
+      display: none;
+    }
+
+    .tablet-frame {
+      width: 92%;
+      max-width: 860px;
+      height: 82vh;
+      max-height: 600px;
+      background: rgba(41, 56, 77, 0.9);
+      border: 1px solid rgba(154, 184, 218, 0.45);
+      border-radius: 18px;
+      box-shadow: 0 20px 56px rgba(15, 23, 42, 0.5);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .tablet-header {
+      background: rgba(34, 48, 67, 0.95);
+      padding: 12px 20px;
+      border-bottom: 1px solid rgba(154, 184, 218, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tablet-brand {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #f4f6f8;
+    }
+
+    .tablet-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(154, 184, 218, 0.35);
+      background: rgba(49, 68, 94, 0.85);
+      color: #c9d6e4;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #62a9db;
+      border-color: #9dd4f7;
+      color: #f4f6f8;
+      box-shadow: 0 0 12px rgba(85, 199, 243, 0.35);
+    }
+
+    .tablet-body {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .tab-panel {
+      display: none;
+      height: 100%;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .ticket-item {
+      background: rgba(49, 68, 94, 0.85);
+      border: 1px solid rgba(154, 184, 218, 0.35);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .ticket-item.resolved {
+      border-color: rgba(74, 222, 128, 0.5);
+      opacity: 0.88;
+    }
+
+    .ticket-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: #8cc9f0;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .ticket-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #f4f6f8;
+      margin: 4px 0;
+    }
+
+    .ticket-desc {
+      font-size: 13px;
+      color: #d2deeb;
+      line-height: 1.4;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .status-pending { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .status-active { background: rgba(98, 169, 219, 0.25); color: #bae6fd; border: 1px solid rgba(98, 169, 219, 0.55); }
+    .status-resolved { background: rgba(34, 197, 94, 0.22); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.45); }
+
+    /* Diagnostic Modal (Estado del equipo con barras horizontales) */
+    #diag-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 36, 52, 0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 45;
+    }
+
+    #diag-modal.hidden {
+      display: none;
+    }
+
+    .diag-card {
+      width: 92%;
+      max-width: 540px;
+      background: rgba(41, 56, 77, 0.94);
+      border: 1px solid rgba(154, 184, 218, 0.5);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.48);
+    }
+
+    .diag-card h3 {
+      color: #f4f6f8;
+      font-size: 19px;
+      margin-bottom: 6px;
+    }
+
+    .diag-card p {
+      color: #d2deeb;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .diag-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+      background: rgba(33, 46, 65, 0.75);
+      border: 1px solid rgba(154, 184, 218, 0.25);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .diag-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .diag-bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f4f6f8;
+    }
+
+    .diag-bar-track {
+      width: 100%;
+      height: 11px;
+      background: rgba(25, 35, 50, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .diag-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .bar-green { background: #22c55e; }
+    .bar-yellow { background: #eab308; }
+    .bar-red { background: #ef4444; }
+
+    .diag-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stars-display {
+      font-size: 36px;
+      color: #fbbf24;
+      margin: 10px 0 18px;
+      letter-spacing: 6px;
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+
+    .summary-stat {
+      background: rgba(49, 68, 94, 0.85);
+      border: 1px solid rgba(154, 184, 218, 0.3);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .summary-stat span {
+      display: block;
+      font-size: 11px;
+      color: #b6cde3;
+      text-transform: uppercase;
+    }
+
+    .summary-stat strong {
+      font-size: 20px;
+      color: #f4f6f8;
     }
   </style>
 </head>
 <body>
+  <canvas id="game-canvas"></canvas>
 
-  <main class="card">
-    <span class="badge">Despliegue Exitoso</span>
-    <h1>¡Hola desde GitHub Pages!</h1>
-    <p>Si estás viendo esta tarjeta con diseño oscuro y estilos aplicados, tu archivo <strong>index.html</strong> se ha publicado correctamente en internet.</p>
-    
-    <button id="btnPrueba">Probar JavaScript</button>
-    <div id="mensaje"></div>
-  </main>
+  <!-- Toast Notifications -->
+  <div id="toast-container"></div>
 
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-objective">
+      <div class="hud-objective-title">OBJETIVO ACTUAL</div>
+      <div class="hud-objective-text" id="hud-objective-text">Abre la tablet con TAB y acepta un ticket.</div>
+    </div>
+
+    <div class="hud-top-bar">
+      <div class="hud-stat">
+        <span class="hud-stat-label">Nivel</span>
+        <span class="hud-stat-val" id="hud-level">1</span>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-stat-label">Puntos</span>
+        <span class="hud-stat-val" id="hud-score">0</span>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-stat-label">Errores</span>
+        <span class="hud-stat-val" id="hud-errors">0</span>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-stat-label">Tiempo</span>
+        <span class="hud-stat-val" id="hud-time">00:00</span>
+      </div>
+    </div>
+
+    <div class="minimap-wrap">
+      <div class="minimap-title">MINIMAPA</div>
+      <canvas id="minimap-canvas" width="168" height="140"></canvas>
+    </div>
+
+    <div class="crosshair" id="crosshair"></div>
+    <div id="interact-prompt">
+      <span id="interact-key-text">[E] Interactuar</span>
+      <span class="sub-label" id="interact-sub-text"></span>
+    </div>
+
+    <div class="hud-area">Área actual: <span id="hud-area-name">Recepción</span></div>
+    <div class="hud-controls-hint">WASD Mover | Shift Correr | E Interactuar | TAB Tablet | ESC Liberar mouse</div>
+  </div>
+
+  <!-- Pointer Lock Banner -->
+  <div id="pointer-lock-banner" class="hidden">
+    <h3>Modo Primera Persona</h3>
+    <p>Haz clic aquí para capturar el mouse y controlar la cámara 360°</p>
+  </div>
+
+  <!-- Tablet UI -->
+  <div id="tablet-overlay" class="hidden">
+    <div class="tablet-frame">
+      <div class="tablet-header">
+        <div class="tablet-brand">Tickets de Soporte · Tablet Corporativa</div>
+        <div class="tablet-tabs">
+          <button class="tab-btn active" data-tab="tickets">TICKETS</button>
+          <button class="tab-btn" data-tab="mapa">MAPA</button>
+          <button class="tab-btn" data-tab="objetivos">OBJETIVOS</button>
+          <button class="tab-btn" data-tab="progreso">PROGRESO</button>
+          <button class="btn btn-sm" id="btn-close-tablet">Cerrar [TAB]</button>
+        </div>
+      </div>
+      <div class="tablet-body">
+        <div class="tab-panel active" id="tab-tickets"></div>
+        <div class="tab-panel" id="tab-mapa">
+          <h3 style="color:#f4f6f8; margin-bottom:10px;">Plano Corporativo de Oficinas</h3>
+          <canvas id="tablet-map-canvas" width="760" height="400" style="width:100%; max-height:400px; border-radius:10px; border:1px solid rgba(154,184,218,0.35); background:#233042;"></canvas>
+        </div>
+        <div class="tab-panel" id="tab-objetivos"></div>
+        <div class="tab-panel" id="tab-progreso"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagnostic Modal -->
+  <div id="diag-modal" class="hidden">
+    <div class="diag-card">
+      <h3 id="diag-title">Diagnóstico</h3>
+      <p id="diag-desc"></p>
+      <div id="diag-stage-review" style="margin-bottom:14px;">
+        <button class="btn btn-primary" id="btn-diag-review">Revisar PC</button>
+      </div>
+      <div id="diag-stage-details" class="hidden">
+        <div style="font-size:13px; font-weight:700; color:#f4f6f8; margin-bottom:8px;">Estado del equipo</div>
+        <div class="diag-bars" id="diag-bars"></div>
+        <div class="diag-actions" id="diag-actions"></div>
+      </div>
+      <div style="margin-top:14px; text-align:right;">
+        <button class="btn btn-sm" id="btn-close-diag">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Menu -->
+  <div class="screen-overlay" id="menu-screen">
+    <div class="menu-card">
+      <div class="badge-vr">Entrenamiento VR Corporativo</div>
+      <h1 class="game-title">SIMULADOR DE SOPORTE TI</h1>
+      <p class="game-subtitle">
+        SIMULADOR DE REALIDAD VIRTUAL PARA EL ENTRENAMIENTO EN DIAGNÓSTICO Y RESOLUCIÓN DE INCIDENCIAS DE SOPORTE TI EN UN ENTORNO CORPORATIVO
+      </p>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" id="btn-start">INICIAR</button>
+        <button class="btn" id="btn-levels">NIVELES</button>
+        <button class="btn" id="btn-instructions">INSTRUCCIONES</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Levels Menu -->
+  <div class="screen-overlay hidden" id="levels-screen">
+    <div class="menu-card">
+      <div class="badge-vr">Selección de Escenario</div>
+      <h1 class="game-title">NIVELES DE ENTRENAMIENTO</h1>
+      <div class="levels-grid" id="levels-grid"></div>
+      <button class="btn" id="btn-back-from-levels">Volver al Menú</button>
+    </div>
+  </div>
+
+  <!-- Instructions Menu -->
+  <div class="screen-overlay hidden" id="instructions-screen">
+    <div class="menu-card">
+      <div class="badge-vr">Guía del Técnico</div>
+      <h1 class="game-title">INSTRUCCIONES</h1>
+      <div class="instructions-grid">
+        <div class="instr-box"><strong>Movimiento:</strong> Usa <strong>W, A, S, D</strong> para caminar por las oficinas y <strong>Shift</strong> para correr.</div>
+        <div class="instr-box"><strong>Cámara 360°:</strong> Haz clic en la pantalla para activar Pointer Lock. Usa el mouse para mirar en todas direcciones.</div>
+        <div class="instr-box"><strong>Interacción:</strong> Apunta a PCs, monitores, cables Ethernet, impresoras, routers o TVs a menos de 2.5m y presiona <strong>E</strong>.</div>
+        <div class="instr-box"><strong>Tablet de Soporte:</strong> Presiona <strong>TAB</strong> para abrir la tablet, aceptar tickets, ver el mapa y revisar objetivos.</div>
+        <div class="instr-box"><strong>Flujo de Trabajo:</strong> Recibir ticket → aceptar → ir al área → buscar equipo → diagnosticar → solucionar → validar → cerrar.</div>
+        <div class="instr-box"><strong>Puntuación:</strong> Acción correcta <strong>+100</strong>, Ticket resuelto <strong>+250</strong>, Acción incorrecta <strong>-50</strong>.</div>
+      </div>
+      <button class="btn btn-primary" id="btn-back-from-instructions">Entendido</button>
+    </div>
+  </div>
+
+  <!-- Level Complete Screen -->
+  <div class="screen-overlay hidden" id="level-complete-screen">
+    <div class="menu-card">
+      <div class="badge-vr">Misión Cumplida</div>
+      <h1 class="game-title">NIVEL COMPLETADO</h1>
+      <div class="stars-display" id="complete-stars">★★★</div>
+      <div class="summary-stats">
+        <div class="summary-stat"><span>Puntuación</span><strong id="complete-score">0</strong></div>
+        <div class="summary-stat"><span>Tiempo</span><strong id="complete-time">00:00</strong></div>
+        <div class="summary-stat"><span>Errores</span><strong id="complete-errors">0</strong></div>
+        <div class="summary-stat"><span>Tickets Resueltos</span><strong id="complete-tickets">0</strong></div>
+      </div>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" id="btn-next-level">SIGUIENTE NIVEL</button>
+        <button class="btn" id="btn-complete-menu">MENÚ PRINCIPAL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js Non-Module Build (works with file:// double-click) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-    const boton = document.getElementById('btnPrueba');
-    const mensaje = document.getElementById('mensaje');
-    let clics = 0;
+    if (typeof THREE === 'undefined') {
+      document.body.innerHTML = '<div style="padding:40px;color:#232426;font-family:sans-serif;text-align:center;"><h2>Error al cargar Three.js</h2><p>Verifica tu conexión a Internet para cargar la librería 3D desde CDN.</p></div>';
+      throw new Error('THREE is not defined');
+    }
 
-    boton.addEventListener('click', () => {
-      clics++;
-      mensaje.textContent = `¡Funciona! Has presionado el botón ${clics} ${clics === 1 ? 'vez' : 'veces'}.`;
+    // =========================================================================
+    // CLASE: ScoreManager
+    // =========================================================================
+    class ScoreManager {
+      constructor() {
+        this.score = 0;
+        this.errors = 0;
+        this.elapsedSeconds = 0;
+        this.timerRunning = false;
+      }
+
+      reset() {
+        this.score = 0;
+        this.errors = 0;
+        this.elapsedSeconds = 0;
+        this.timerRunning = true;
+        this.updateHUD();
+      }
+
+      addCorrectAction() {
+        this.score += 100;
+        this.updateHUD();
+      }
+
+      addTicketResolved() {
+        this.score += 250;
+        this.updateHUD();
+      }
+
+      addWrongAction() {
+        this.score = Math.max(0, this.score - 50);
+        this.errors += 1;
+        this.updateHUD();
+      }
+
+      tick(dt) {
+        if (!this.timerRunning) return;
+        this.elapsedSeconds += dt;
+        this.updateTimeHUD();
+      }
+
+      formatTime(sec = this.elapsedSeconds) {
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      getStars() {
+        if (this.errors === 0) return 3;
+        if (this.errors <= 2) return 2;
+        return 1;
+      }
+
+      updateHUD() {
+        document.getElementById('hud-score').textContent = this.score;
+        document.getElementById('hud-errors').textContent = this.errors;
+        this.updateTimeHUD();
+      }
+
+      updateTimeHUD() {
+        document.getElementById('hud-time').textContent = this.formatTime();
+      }
+    }
+
+    // =========================================================================
+    // CLASE: ObjectiveManager
+    // =========================================================================
+    class ObjectiveManager {
+      constructor() {
+        this.currentObjective = 'Abre la tablet con [TAB] y acepta un ticket.';
+      }
+
+      setObjective(text) {
+        this.currentObjective = text;
+        const el = document.getElementById('hud-objective-text');
+        if (el) el.textContent = text;
+      }
+
+      getObjective() {
+        return this.currentObjective;
+      }
+    }
+
+    // =========================================================================
+    // CLASE: Ticket
+    // =========================================================================
+    class Ticket {
+      constructor(config) {
+        this.id = config.id;
+        this.title = config.title;
+        this.area = config.area;
+        this.description = config.description;
+        this.level = config.level;
+        this.targetPos = config.targetPos;
+        this.steps = config.steps;
+        this.currentStepIndex = 0;
+        this.status = 'pending';
+      }
+
+      getCurrentStep() {
+        if (this.status !== 'active') return null;
+        return this.steps[this.currentStepIndex] || null;
+      }
+
+      advanceStep() {
+        this.currentStepIndex++;
+        if (this.currentStepIndex >= this.steps.length) {
+          this.status = 'resolved';
+          return true;
+        }
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // CLASE: TicketManager
+    // =========================================================================
+    class TicketManager {
+      constructor(game) {
+        this.game = game;
+        this.tickets = [];
+        this.activeTicketId = null;
+      }
+
+      loadForLevel(levelNumber) {
+        this.tickets = [];
+        this.activeTicketId = null;
+
+        const allTickets = [
+          new Ticket({
+            id: '001',
+            level: 1,
+            title: 'Sin conexión a Internet',
+            area: 'Call Center – Puesto 03',
+            description: 'El trabajador indica que perdió conexión a Internet y no puede continuar realizando sus actividades.',
+            targetPos: { x: -22, z: -1 },
+            steps: [
+              { type: 'reach', radius: 3.2, objective: 'Dirígete al Call Center – Puesto 03.' },
+              { type: 'interact', targetId: 'pc_puesto_03', objective: 'Inspecciona la computadora.', prompt: '[E] Inspeccionar PC', feedback: 'Diagnóstico: Sin acceso a red. Verifica el cable Ethernet.' },
+              { type: 'interact', targetId: 'cable_puesto_03', objective: 'Revisa la conexión de red.', prompt: '[E] Revisar cable Ethernet', feedback: 'Cable Ethernet desconectado.' },
+              { type: 'interact', targetId: 'cable_puesto_03', objective: 'Conecta el cable Ethernet.', prompt: '[E] Conectar cable Ethernet', feedback: 'Cable Ethernet conectado correctamente.', action: 'connect_cable_03' },
+              { type: 'interact', targetId: 'monitor_puesto_03', objective: 'Valida la conexión en el monitor.', prompt: '[E] Validar conexión', feedback: 'CONEXIÓN RESTAURADA. Ticket #001 resuelto.', action: 'restore_monitor_03' }
+            ]
+          }),
+          new Ticket({
+            id: '004',
+            level: 1,
+            title: 'Monitor sin señal',
+            area: 'Call Center – Puesto 07',
+            description: 'La pantalla del Puesto 07 permanece en negro y muestra el mensaje "Sin señal de video".',
+            targetPos: { x: -16.5, z: -5 },
+            steps: [
+              { type: 'reach', radius: 3.2, objective: 'Dirígete al Call Center – Puesto 07.' },
+              { type: 'interact', targetId: 'monitor_puesto_07', objective: 'Inspecciona el monitor del Puesto 07.', prompt: '[E] Revisar monitor', feedback: 'Monitor encendido, sin señal de entrada.' },
+              { type: 'interact', targetId: 'pc_puesto_07', objective: 'Revisa y reconecta el cable de video en la PC.', prompt: '[E] Reconectar cable de video', feedback: 'Cable de video asegurado en la GPU.', action: 'fix_pc_07' },
+              { type: 'interact', targetId: 'monitor_puesto_07', objective: 'Valida la señal en el monitor.', prompt: '[E] Validar señal', feedback: 'Señal de video restaurada correctamente.', action: 'restore_monitor_07' }
+            ]
+          }),
+          new Ticket({
+            id: '002',
+            level: 2,
+            title: 'PC lenta',
+            area: 'Administración – Equipo Admin 01',
+            description: 'El equipo de Administración tarda demasiado en abrir hojas de cálculo. Revisar CPU, RAM, disco y procesos.',
+            targetPos: { x: -4, z: -12 },
+            steps: [
+              { type: 'reach', radius: 3.2, objective: 'Dirígete a Administración (Equipo Admin 01).' },
+              { type: 'modal', targetId: 'pc_admin_01', objective: 'Inspecciona CPU, RAM, disco y procesos en la PC.', prompt: '[E] Diagnóstico del equipo', modalType: 'pc_slow' },
+              { type: 'interact', targetId: 'monitor_admin_01', objective: 'Valida el rendimiento del equipo en el monitor.', prompt: '[E] Validar rendimiento', feedback: 'Rendimiento normalizado. Ticket #002 resuelto.', action: 'restore_admin_01' }
+            ]
+          }),
+          new Ticket({
+            id: '005',
+            level: 2,
+            title: 'Headset sin audio',
+            area: 'Call Center – Puesto 05',
+            description: 'El agente del Puesto 05 no escucha a los clientes en su diadema.',
+            targetPos: { x: -22, z: 7 },
+            steps: [
+              { type: 'reach', radius: 3.2, objective: 'Dirígete al Call Center – Puesto 05.' },
+              { type: 'interact', targetId: 'headset_puesto_05', objective: 'Inspecciona el headset del Puesto 05.', prompt: '[E] Revisar headset', feedback: 'Conector USB del headset flojo.' },
+              { type: 'interact', targetId: 'pc_puesto_05', objective: 'Reconecta el headset y selecciona dispositivo en la PC.', prompt: '[E] Reconectar y configurar audio', feedback: 'Dispositivo de audio USB activo.', action: 'fix_audio_05' },
+              { type: 'interact', targetId: 'headset_puesto_05', objective: 'Valida la prueba de sonido en el headset.', prompt: '[E] Validar audio', feedback: 'Audio verificado correctamente. Ticket #005 resuelto.' }
+            ]
+          }),
+          new Ticket({
+            id: '003',
+            level: 3,
+            title: 'Impresora sin conexión',
+            area: 'Administración y Soporte TI',
+            description: 'La impresora departamental de Administración aparece fuera de línea en la red corporativa.',
+            targetPos: { x: 4.5, z: -15 },
+            steps: [
+              { type: 'reach', radius: 3.2, objective: 'Dirígete a la impresora en Administración.' },
+              { type: 'interact', targetId: 'printer_admin', objective: 'Inspecciona el estado de la impresora.', prompt: '[E] Revisar impresora', feedback: 'Error de enlace IP. Revisa el router/switch en Soporte TI.' },
+              { type: 'interact', targetId: 'router_ti', objective: 'Ve a Soporte TI y reinicia el puerto en el Router.', prompt: '[E] Reiniciar enlace en Router', feedback: 'Puerto de red restablecido en el router.', action: 'fix_router' },
+              { type: 'interact', targetId: 'printer_admin', objective: 'Regresa a Administración y valida la impresión de prueba.', prompt: '[E] Validar impresora en línea', feedback: 'Impresora en línea. Página de prueba exitosa.' }
+            ]
+          }),
+          new Ticket({
+            id: '006',
+            level: 4,
+            title: 'Pantalla de sala de reuniones sin señal HDMI',
+            area: 'Sala de Reuniones',
+            description: 'La pantalla principal de la Sala de Reuniones no proyecta la laptop de presentaciones.',
+            targetPos: { x: 19, z: 11 },
+            steps: [
+              { type: 'reach', radius: 3.8, objective: 'Dirígete a la Sala de Reuniones.' },
+              { type: 'interact', targetId: 'tv_reuniones', objective: 'Inspecciona la pantalla (TV) de la sala.', prompt: '[E] Revisar TV', feedback: 'TV encendida en HDMI 1, sin señal de entrada.' },
+              { type: 'interact', targetId: 'hdmi_reuniones', objective: 'Revisa y conecta el sistema HDMI en la mesa.', prompt: '[E] Conectar cable HDMI', feedback: 'Cable HDMI conectado a la laptop.', action: 'fix_hdmi' },
+              { type: 'interact', targetId: 'tv_reuniones', objective: 'Valida la proyección en la TV.', prompt: '[E] Validar señal HDMI', feedback: 'Proyección HDMI activa. Ticket #006 resuelto.', action: 'restore_tv' }
+            ]
+          })
+        ];
+
+        this.tickets = allTickets.filter(t => t.level === levelNumber);
+        if (this.tickets.length > 0) {
+          this.game.objectiveManager.setObjective(`Abre la tablet [TAB] y acepta el Ticket #${this.tickets[0].id}.`);
+        }
+      }
+
+      acceptTicket(ticketId) {
+        const ticket = this.tickets.find(t => t.id === ticketId);
+        if (!ticket || ticket.status === 'resolved') return;
+        this.tickets.forEach(t => {
+          if (t.status === 'active' && t.id !== ticketId) t.status = 'pending';
+        });
+        ticket.status = 'active';
+        this.activeTicketId = ticket.id;
+        const step = ticket.getCurrentStep();
+        if (step) {
+          this.game.objectiveManager.setObjective(step.objective);
+        }
+        this.game.showToast(`Ticket #${ticket.id} aceptado: ${ticket.title}`, 'success');
+      }
+
+      getActiveTicket() {
+        return this.tickets.find(t => t.id === this.activeTicketId && t.status === 'active') || null;
+      }
+
+      update(playerPos) {
+        const ticket = this.getActiveTicket();
+        if (!ticket) return;
+        const step = ticket.getCurrentStep();
+        if (step && step.type === 'reach') {
+          const dx = playerPos.x - ticket.targetPos.x;
+          const dz = playerPos.z - ticket.targetPos.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist <= step.radius) {
+            this.completeCurrentStep(ticket);
+          }
+        }
+      }
+
+      completeCurrentStep(ticket, awardActionPoints = true) {
+        const step = ticket.getCurrentStep();
+        if (step && step.action) {
+          this.game.world.applyTicketAction(step.action);
+        }
+        if (step && step.feedback) {
+          this.game.showToast(step.feedback, 'success');
+        }
+        const resolved = ticket.advanceStep();
+        if (resolved) {
+          this.game.scoreManager.addTicketResolved();
+          this.activeTicketId = null;
+          this.game.showToast(`Ticket #${ticket.id} RESUELTO (+250 pts)`, 'success');
+          const nextPending = this.tickets.find(t => t.status === 'pending');
+          if (nextPending) {
+            this.game.objectiveManager.setObjective(`Abre la tablet [TAB] y acepta el Ticket #${nextPending.id}.`);
+          } else {
+            this.game.levelManager.completeLevel();
+          }
+        } else {
+          if (awardActionPoints) this.game.scoreManager.addCorrectAction();
+          const nextStep = ticket.getCurrentStep();
+          if (nextStep) this.game.objectiveManager.setObjective(nextStep.objective);
+        }
+      }
+    }
+
+    // =========================================================================
+    // CLASE: LevelManager
+    // =========================================================================
+    class LevelManager {
+      constructor(game) {
+        this.game = game;
+        this.currentLevel = 1;
+        this.levels = [
+          { num: 1, name: 'Nivel 1: Hardware básico', desc: 'Cableado Ethernet y señal de monitores en el Call Center.' },
+          { num: 2, name: 'Nivel 2: Software y periféricos', desc: 'Diagnóstico de CPU/RAM/Disco y problemas de audio.' },
+          { num: 3, name: 'Nivel 3: Redes', desc: 'Conectividad de impresora corporativa y equipos de red.' },
+          { num: 4, name: 'Nivel 4: Sala de reuniones', desc: 'Sistema audiovisual HDMI y proyección ejecutiva.' }
+        ];
+      }
+
+      startLevel(num) {
+        this.currentLevel = num;
+        document.getElementById('hud-level').textContent = num;
+        this.game.scoreManager.reset();
+        this.game.world.resetInteractiveStates();
+        this.game.player.resetPosition();
+        this.game.ticketManager.loadForLevel(num);
+        this.game.startPlayState();
+      }
+
+      completeLevel() {
+        this.game.scoreManager.timerRunning = false;
+        this.game.exitPointerLock();
+        const stars = this.game.scoreManager.getStars();
+        document.getElementById('complete-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+        document.getElementById('complete-score').textContent = this.game.scoreManager.score;
+        document.getElementById('complete-time').textContent = this.game.scoreManager.formatTime();
+        document.getElementById('complete-errors').textContent = this.game.scoreManager.errors;
+        document.getElementById('complete-tickets').textContent = this.game.ticketManager.tickets.length;
+
+        const nextBtn = document.getElementById('btn-next-level');
+        nextBtn.style.display = this.currentLevel >= this.levels.length ? 'none' : 'block';
+
+        document.getElementById('hud').classList.add('hidden');
+        document.getElementById('pointer-lock-banner').classList.add('hidden');
+        document.getElementById('level-complete-screen').classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // CLASE: CollisionSystem
+    // =========================================================================
+    class CollisionSystem {
+      constructor() {
+        this.boxes = [];
+      }
+
+      clear() {
+        this.boxes = [];
+      }
+
+      addBox(cx, cz, width, depth) {
+        this.boxes.push({
+          minX: cx - width / 2,
+          maxX: cx + width / 2,
+          minZ: cz - depth / 2,
+          maxZ: cz + depth / 2
+        });
+      }
+
+      resolve(pos, nextX, nextZ, radius = 0.42) {
+        let finalX = nextX;
+        let finalZ = nextZ;
+
+        for (const b of this.boxes) {
+          if (finalZ + radius > b.minZ && finalZ - radius < b.maxZ) {
+            if (finalX + radius > b.minX && pos.x + radius <= b.minX + 0.05) {
+              finalX = b.minX - radius;
+            } else if (finalX - radius < b.maxX && pos.x - radius >= b.maxX - 0.05) {
+              finalX = b.maxX + radius;
+            } else if (finalX + radius > b.minX && finalX - radius < b.maxX) {
+              const dLeft = Math.abs((finalX + radius) - b.minX);
+              const dRight = Math.abs(b.maxX - (finalX - radius));
+              finalX = dLeft < dRight ? b.minX - radius : b.maxX + radius;
+            }
+          }
+        }
+
+        for (const b of this.boxes) {
+          if (finalX + radius > b.minX && finalX - radius < b.maxX) {
+            if (finalZ + radius > b.minZ && pos.z + radius <= b.minZ + 0.05) {
+              finalZ = b.minZ - radius;
+            } else if (finalZ - radius < b.maxZ && pos.z - radius >= b.maxZ - 0.05) {
+              finalZ = b.maxZ + radius;
+            } else if (finalZ + radius > b.minZ && finalZ - radius < b.maxZ) {
+              const dTop = Math.abs((finalZ + radius) - b.minZ);
+              const dBottom = Math.abs(b.maxZ - (finalZ - radius));
+              finalZ = dTop < dBottom ? b.minZ - radius : b.maxZ + radius;
+            }
+          }
+        }
+
+        return { x: finalX, z: finalZ };
+      }
+    }
+
+    // =========================================================================
+    // CLASE: HandController (Manos humanas simplificadas: guante blanco/gris y manga azul marino)
+    // =========================================================================
+    class HandController {
+      constructor(camera) {
+        this.group = new THREE.Group();
+        camera.add(this.group);
+
+        this.bobTime = 0;
+        this.interactAnim = 0;
+        this.isInteracting = false;
+
+        const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x26354a, roughness: 0.75, metalness: 0.05 });
+        const cuffMat = new THREE.MeshStandardMaterial({ color: 0xd8dce2, roughness: 0.55 });
+        const handMat = new THREE.MeshStandardMaterial({ color: 0xeef1f5, roughness: 0.5, metalness: 0.05 });
+
+        this.leftHand = this.createHumanHandMesh(sleeveMat, cuffMat, handMat, -1);
+        this.rightHand = this.createHumanHandMesh(sleeveMat, cuffMat, handMat, 1);
+
+        // Left hand partially visible, right hand primary for interaction
+        this.leftRest = new THREE.Vector3(-0.34, -0.31, -0.44);
+        this.rightRest = new THREE.Vector3(0.28, -0.26, -0.46);
+
+        this.leftHand.position.copy(this.leftRest);
+        this.rightHand.position.copy(this.rightRest);
+        this.leftHand.rotation.set(0.08, 0.22, -0.08);
+        this.rightHand.rotation.set(0.12, -0.18, 0.06);
+
+        this.group.add(this.leftHand);
+        this.group.add(this.rightHand);
+      }
+
+      createHumanHandMesh(sleeveMat, cuffMat, handMat, side) {
+        const hand = new THREE.Group();
+
+        // Long sleeve (forearm)
+        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.052, 0.28, 12), sleeveMat);
+        sleeve.rotation.x = Math.PI / 2;
+        sleeve.position.set(0, -0.01, 0.14);
+        hand.add(sleeve);
+
+        // Shirt cuff
+        const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.044, 0.028, 12), cuffMat);
+        cuff.rotation.x = Math.PI / 2;
+        cuff.position.set(0, -0.005, 0.0);
+        hand.add(cuff);
+
+        // Rounded palm
+        const palm = new THREE.Mesh(new THREE.BoxGeometry(0.076, 0.036, 0.085), handMat);
+        palm.position.set(0, 0, -0.052);
+        hand.add(palm);
+
+        const palmPad = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 10), handMat);
+        palmPad.scale.set(1.0, 0.52, 1.1);
+        palmPad.position.set(0, 0, -0.052);
+        hand.add(palmPad);
+
+        // Smooth fingers (index + grouped fingers)
+        const indexFinger = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.012, 0.072, 8), handMat);
+        indexFinger.rotation.x = Math.PI / 2 + 0.12;
+        indexFinger.position.set(-side * 0.022, -0.004, -0.12);
+        hand.add(indexFinger);
+
+        const otherFingers = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.024, 0.066), handMat);
+        otherFingers.rotation.x = 0.24;
+        otherFingers.position.set(side * 0.014, -0.009, -0.114);
+        hand.add(otherFingers);
+
+        // Thumb
+        const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.055, 8), handMat);
+        thumb.rotation.x = Math.PI / 2 - 0.1;
+        thumb.rotation.z = side * 0.45;
+        thumb.position.set(-side * 0.044, 0.008, -0.045);
+        hand.add(thumb);
+
+        return hand;
+      }
+
+      getRightFingerWorldPosition(targetVec) {
+        this.rightHand.updateMatrixWorld(true);
+        targetVec.set(-0.022, 0, -0.155).applyMatrix4(this.rightHand.matrixWorld);
+        return targetVec;
+      }
+
+      triggerInteract() {
+        this.isInteracting = true;
+        this.interactAnim = 0;
+      }
+
+      update(dt, isMoving, isRunning) {
+        if (isMoving) {
+          const speed = isRunning ? 11.5 : 7.0;
+          const amp = isRunning ? 0.02 : 0.009;
+          this.bobTime += dt * speed;
+          const bobY = Math.sin(this.bobTime * 2) * amp;
+          const bobX = Math.cos(this.bobTime) * amp * 0.6;
+
+          this.leftHand.position.set(this.leftRest.x + bobX, this.leftRest.y + bobY, this.leftRest.z);
+          if (!this.isInteracting) {
+            this.rightHand.position.set(this.rightRest.x - bobX, this.rightRest.y - bobY, this.rightRest.z);
+          }
+        } else {
+          this.bobTime += dt * 1.8;
+          const idleY = Math.sin(this.bobTime) * 0.003;
+          this.leftHand.position.lerp(new THREE.Vector3(this.leftRest.x, this.leftRest.y + idleY, this.leftRest.z), 0.15);
+          if (!this.isInteracting) {
+            this.rightHand.position.lerp(new THREE.Vector3(this.rightRest.x, this.rightRest.y + idleY, this.rightRest.z), 0.15);
+          }
+        }
+
+        if (this.isInteracting) {
+          this.interactAnim += dt * 3.8;
+          const t = Math.sin(Math.min(this.interactAnim, 1) * Math.PI);
+          this.rightHand.position.set(
+            this.rightRest.x - t * 0.1,
+            this.rightRest.y + t * 0.09,
+            this.rightRest.z - t * 0.22
+          );
+          this.rightHand.rotation.x = 0.12 + t * 0.22;
+          if (this.interactAnim >= 1) {
+            this.isInteracting = false;
+            this.rightHand.rotation.x = 0.12;
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // CLASE: FPSController
+    // =========================================================================
+    class FPSController {
+      constructor(camera, domElement) {
+        this.camera = camera;
+        this.domElement = domElement;
+        this.yaw = 0;
+        this.pitch = 0;
+        this.sensitivity = 0.0022;
+        this.isLocked = false;
+        this.maxPitch = (85 * Math.PI) / 180;
+
+        this.keys = { w: false, a: false, s: false, d: false, shift: false };
+        this.bindEvents();
+      }
+
+      bindEvents() {
+        document.addEventListener('pointerlockchange', () => {
+          this.isLocked = document.pointerLockElement === this.domElement;
+          const banner = document.getElementById('pointer-lock-banner');
+          if (this.game && this.game.state === 'playing') {
+            banner.classList.toggle('hidden', this.isLocked);
+          }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+          if (!this.isLocked) return;
+          this.yaw -= e.movementX * this.sensitivity;
+          this.pitch -= e.movementY * this.sensitivity;
+          this.pitch = Math.max(-this.maxPitch, Math.min(this.maxPitch, this.pitch));
+          this.camera.rotation.order = 'YXZ';
+          this.camera.rotation.y = this.yaw;
+          this.camera.rotation.x = this.pitch;
+        });
+
+        window.addEventListener('keydown', (e) => {
+          const code = e.code;
+          if (code === 'KeyW') this.keys.w = true;
+          if (code === 'KeyS') this.keys.s = true;
+          if (code === 'KeyA') this.keys.a = true;
+          if (code === 'KeyD') this.keys.d = true;
+          if (code === 'ShiftLeft' || code === 'ShiftRight') this.keys.shift = true;
+        });
+
+        window.addEventListener('keyup', (e) => {
+          const code = e.code;
+          if (code === 'KeyW') this.keys.w = false;
+          if (code === 'KeyS') this.keys.s = false;
+          if (code === 'KeyA') this.keys.a = false;
+          if (code === 'KeyD') this.keys.d = false;
+          if (code === 'ShiftLeft' || code === 'ShiftRight') this.keys.shift = false;
+        });
+      }
+
+      lock() {
+        if (this.domElement.requestPointerLock) {
+          this.domElement.requestPointerLock();
+        }
+      }
+
+      unlock() {
+        if (document.exitPointerLock) {
+          document.exitPointerLock();
+        }
+      }
+
+      setRotation(yaw, pitch = 0) {
+        this.yaw = yaw;
+        this.pitch = pitch;
+        this.camera.rotation.order = 'YXZ';
+        this.camera.rotation.y = this.yaw;
+        this.camera.rotation.x = this.pitch;
+      }
+
+      getMoveInput() {
+        let forward = 0;
+        let strafe = 0;
+        if (this.keys.w) forward += 1;
+        if (this.keys.s) forward -= 1;
+        if (this.keys.d) strafe += 1;
+        if (this.keys.a) strafe -= 1;
+        return { forward, strafe, running: this.keys.shift };
+      }
+    }
+
+    // =========================================================================
+    // CLASE: Player
+    // =========================================================================
+    class Player {
+      constructor(camera, collisionSystem, handController, fpsController) {
+        this.camera = camera;
+        this.collisionSystem = collisionSystem;
+        this.handController = handController;
+        this.fpsController = fpsController;
+        this.walkSpeed = 4.6;
+        this.runSpeed = 7.6;
+        this.eyeHeight = 1.65;
+        this.resetPosition();
+      }
+
+      resetPosition() {
+        this.camera.position.set(0, this.eyeHeight, 17);
+        this.fpsController.setRotation(0, 0);
+      }
+
+      update(dt) {
+        const input = this.fpsController.getMoveInput();
+        const isMoving = input.forward !== 0 || input.strafe !== 0;
+
+        if (isMoving && this.fpsController.isLocked) {
+          const speed = input.running ? this.runSpeed : this.walkSpeed;
+          const yaw = this.fpsController.yaw;
+          const forwardVec = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+          const rightVec = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+
+          const move = new THREE.Vector3();
+          move.addScaledVector(forwardVec, input.forward);
+          move.addScaledVector(rightVec, input.strafe);
+          if (move.lengthSq() > 0) move.normalize();
+
+          const nextX = this.camera.position.x + move.x * speed * dt;
+          const nextZ = this.camera.position.z + move.z * speed * dt;
+          const resolved = this.collisionSystem.resolve(this.camera.position, nextX, nextZ, 0.42);
+          this.camera.position.x = resolved.x;
+          this.camera.position.z = resolved.z;
+        }
+
+        this.handController.update(dt, isMoving && this.fpsController.isLocked, input.running);
+      }
+
+      getCurrentAreaName() {
+        const x = this.camera.position.x;
+        const z = this.camera.position.z;
+        if (x < -10) return 'Call Center';
+        if (z < -5 && x >= -10 && x <= 10) return 'Administración';
+        if (x > 10 && z <= 0.5) return 'Soporte TI';
+        if (x > 10 && z > 0.5) return 'Sala de Reuniones';
+        if (z > 7 && x >= -9 && x <= 9) return 'Recepción';
+        return 'Pasillo Central';
+      }
+    }
+
+    // =========================================================================
+    // CLASE: World (Oficina Corporativa Clara, Moderna y Realista)
+    // =========================================================================
+    class World {
+      constructor(scene, collisionSystem) {
+        this.scene = scene;
+        this.collisionSystem = collisionSystem;
+        this.interactables = [];
+        this.animatedLEDs = [];
+        this.stateObjects = {};
+
+        const floorTex = this.makeFloorTileTexture();
+        const ceilingTex = this.makeCeilingTileTexture();
+
+        // Paleta de materiales diferenciados (paredes, madera, metal, plástico, vidrio, suelo)
+        this.mats = {
+          floor: new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.86, metalness: 0.02 }),
+          carpetCall: new THREE.MeshStandardMaterial({ color: 0xa4a7ad, roughness: 0.94, metalness: 0.0 }),
+          carpetAdmin: new THREE.MeshStandardMaterial({ color: 0xadaaa2, roughness: 0.92, metalness: 0.0 }),
+          carpetMeet: new THREE.MeshStandardMaterial({ color: 0xa0a5ad, roughness: 0.9, metalness: 0.0 }),
+          wall: new THREE.MeshStandardMaterial({ color: 0xdad7d0, roughness: 0.9, metalness: 0.0 }),
+          wallTrim: new THREE.MeshStandardMaterial({ color: 0x9b9891, roughness: 0.8 }),
+          baseboard: new THREE.MeshStandardMaterial({ color: 0x8b8982, roughness: 0.75 }),
+          partition: new THREE.MeshStandardMaterial({ color: 0xb5b3ad, roughness: 0.85 }),
+          partitionTrim: new THREE.MeshStandardMaterial({ color: 0x9e958d, roughness: 0.7 }),
+          ceiling: new THREE.MeshStandardMaterial({ map: ceilingTex, roughness: 0.92 }),
+          lightPanel: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+          woodDesk: new THREE.MeshStandardMaterial({ color: 0xa17755, roughness: 0.58, metalness: 0.05 }),
+          lightDesk: new THREE.MeshStandardMaterial({ color: 0xd8d5cf, roughness: 0.55, metalness: 0.05 }),
+          drawerBeige: new THREE.MeshStandardMaterial({ color: 0xb5b3ad, roughness: 0.65 }),
+          darkFurniture: new THREE.MeshStandardMaterial({ color: 0x2d3542, roughness: 0.5, metalness: 0.25 }),
+          chairBlack: new THREE.MeshStandardMaterial({ color: 0x232426, roughness: 0.65, metalness: 0.15 }),
+          metal: new THREE.MeshStandardMaterial({ color: 0x6f7785, roughness: 0.35, metalness: 0.75 }),
+          plasticDark: new THREE.MeshStandardMaterial({ color: 0x232426, roughness: 0.42, metalness: 0.12 }),
+          plasticLight: new THREE.MeshStandardMaterial({ color: 0xd8d5cf, roughness: 0.45, metalness: 0.05 }),
+          ceramicWhite: new THREE.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.25, metalness: 0.05 }),
+          plantPot: new THREE.MeshStandardMaterial({ color: 0x9e958d, roughness: 0.75 }),
+          plantLeaf: new THREE.MeshStandardMaterial({ color: 0x3b7a47, roughness: 0.8 }),
+          glass: new THREE.MeshStandardMaterial({ color: 0x9dc7e8, transparent: true, opacity: 0.35, roughness: 0.12, metalness: 0.1 }),
+          windowDaylight: new THREE.MeshBasicMaterial({ color: 0xd2e8fa }),
+          cableBlue: new THREE.MeshStandardMaterial({ color: 0x2560a1, roughness: 0.45 }),
+          greenLed: new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a, emissiveIntensity: 0.85 }),
+          postItYellow: new THREE.MeshBasicMaterial({ color: 0xfde047 })
+        };
+
+        this.buildBuilding();
+      }
+
+      makeFloorTileTexture() {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 256;
+        const ctx = c.getContext('2d');
+        const tiles = ['#beb9af', '#b8b3a9', '#c2bdb3', '#bab5ab'];
+        const positions = [[0, 0], [128, 0], [0, 128], [128, 128]];
+        positions.forEach(([px, py], i) => {
+          ctx.fillStyle = tiles[i];
+          ctx.fillRect(px, py, 128, 128);
+          ctx.strokeStyle = '#928d83';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(px, py, 128, 128);
+        });
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(22, 18);
+        return tex;
+      }
+
+      makeCeilingTileTexture() {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#dad7d0';
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.strokeStyle = '#b4b0a7';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(0, 0, 128, 128);
+        ctx.strokeRect(128, 0, 128, 128);
+        ctx.strokeRect(0, 128, 128, 128);
+        ctx.strokeRect(128, 128, 128, 128);
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(22, 18);
+        return tex;
+      }
+
+      makeSignTexture(text, bgColor = '#f4f6f8', textColor = '#1e3a5f', width = 512, height = 128, fontSize = 50) {
+        const c = document.createElement('canvas');
+        c.width = width;
+        c.height = height;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, width, height);
+        ctx.strokeStyle = '#c7c4be';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(3, 3, width - 6, height - 6);
+        ctx.fillStyle = textColor;
+        ctx.font = `800 ${fontSize}px Segoe UI, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, width / 2, height / 2);
+        return new THREE.CanvasTexture(c);
+      }
+
+      makeWindowsScreenTexture(statusText = '', statusType = 'normal') {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 144;
+        const ctx = c.getContext('2d');
+
+        // Windows-style corporate blue desktop
+        const grad = ctx.createLinearGradient(0, 0, 256, 128);
+        grad.addColorStop(0, '#1e5cb3');
+        grad.addColorStop(1, '#2560a1');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 256, 144);
+
+        // Desktop icons on left
+        ctx.fillStyle = '#e2eefc';
+        for (let i = 0; i < 3; i++) {
+          ctx.fillRect(14, 14 + i * 28, 14, 14);
+          ctx.fillStyle = 'rgba(255,255,255,0.65)';
+          ctx.fillRect(12, 30 + i * 28, 18, 3);
+          ctx.fillStyle = '#e2eefc';
+        }
+
+        // Taskbar at bottom
+        ctx.fillStyle = '#1b2b42';
+        ctx.fillRect(0, 126, 256, 18);
+        ctx.fillStyle = '#62a9db';
+        ctx.fillRect(6, 130, 10, 10);
+        ctx.fillStyle = '#d2deeb';
+        ctx.fillRect(24, 132, 16, 6);
+        ctx.fillRect(46, 132, 16, 6);
+
+        // Optional status notification window
+        if (statusText) {
+          ctx.fillStyle = 'rgba(244, 246, 248, 0.94)';
+          ctx.fillRect(54, 34, 174, 62);
+          ctx.fillStyle = statusType === 'error' ? '#dc2626' : statusType === 'warn' ? '#d97706' : '#16a34a';
+          ctx.fillRect(54, 34, 174, 14);
+          ctx.fillStyle = '#232426';
+          ctx.font = 'bold 14px Segoe UI, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(statusText, 141, 74);
+        }
+
+        return new THREE.CanvasTexture(c);
+      }
+
+      makeWhiteboardTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 320;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#f7f8fa';
+        ctx.fillRect(0, 0, 512, 320);
+        ctx.strokeStyle = '#9e958d';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(5, 5, 502, 310);
+
+        ctx.fillStyle = '#1e3a5f';
+        ctx.font = 'bold 30px Segoe UI, sans-serif';
+        ctx.fillText('Pasos recomendados', 38, 58);
+
+        ctx.fillStyle = '#2d3542';
+        ctx.font = '23px Segoe UI, sans-serif';
+        ctx.fillText('1. Revisar uso de CPU', 42, 114);
+        ctx.fillText('2. Verificar espacio en disco', 42, 160);
+        ctx.fillText('3. Comprobar procesos', 42, 206);
+        ctx.fillText('4. Aplicar solución', 42, 252);
+        return new THREE.CanvasTexture(c);
+      }
+
+      addWall(x, z, w, d, h = 4.0, mat = this.mats.wall) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        mesh.position.set(x, h / 2, z);
+        mesh.receiveShadow = true;
+        mesh.castShadow = true;
+        this.scene.add(mesh);
+
+        // Zócalo inferior para definir claramente el borde entre pared y piso
+        const base = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, 0.12, d + 0.02), this.mats.baseboard);
+        base.position.set(x, 0.06, z);
+        base.receiveShadow = true;
+        this.scene.add(base);
+
+        this.collisionSystem.addBox(x, z, w, d);
+        return mesh;
+      }
+
+      addSign(text, x, y, z, rotY = 0, w = 3.2, h = 0.78) {
+        const tex = this.makeSignTexture(text);
+        const mat = new THREE.MeshBasicMaterial({ map: tex });
+        const sign = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+        sign.position.set(x, y, z);
+        sign.rotation.y = rotY;
+        this.scene.add(sign);
+      }
+
+      registerInteractable(mesh, id, label, type) {
+        mesh.userData.interactable = { id, label, type };
+        this.interactables.push(mesh);
+      }
+
+      buildBuilding() {
+        // Iluminación interior equilibrada: evita sobreexposición y resalta texturas y sombras
+        const hemi = new THREE.HemisphereLight(0xf3f5f8, 0x8f8a82, 0.56);
+        this.scene.add(hemi);
+
+        const ambient = new THREE.AmbientLight(0xfff9f0, 0.16);
+        this.scene.add(ambient);
+
+        const dir = new THREE.DirectionalLight(0xfffdf8, 0.42);
+        dir.position.set(10, 22, 14);
+        dir.castShadow = true;
+        dir.shadow.mapSize.width = 2048;
+        dir.shadow.mapSize.height = 2048;
+        dir.shadow.bias = -0.0005;
+        dir.shadow.camera.near = 1;
+        dir.shadow.camera.far = 65;
+        dir.shadow.camera.left = -30;
+        dir.shadow.camera.right = 30;
+        dir.shadow.camera.top = 25;
+        dir.shadow.camera.bottom = -25;
+        this.scene.add(dir);
+
+        // Floor & Modular Ceiling (cielo raso sin bloquear sombras direccionales)
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 50), this.mats.floor);
+        floor.rotation.x = -Math.PI / 2;
+        floor.receiveShadow = true;
+        this.scene.add(floor);
+
+        const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(60, 50), this.mats.ceiling);
+        ceiling.rotation.x = Math.PI / 2;
+        ceiling.position.y = 4.0;
+        ceiling.castShadow = false;
+        this.scene.add(ceiling);
+
+        // Zone Carpets
+        this.addCarpet(-19, -1, 17.5, 29.5, this.mats.carpetCall);
+        this.addCarpet(0, -13.5, 17.5, 16.5, this.mats.carpetAdmin);
+        this.addCarpet(19, 10.5, 17.5, 18.5, this.mats.carpetMeet);
+
+        // Luminarias rectangulares blancas en el cielo raso
+        for (let x = -22; x <= 22; x += 8.8) {
+          for (let z = -16; z <= 16; z += 8) {
+            const frame = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.04, 0.75), this.mats.wallTrim);
+            frame.position.set(x, 3.98, z);
+            this.scene.add(frame);
+            const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.62), this.mats.lightPanel);
+            panel.rotation.x = Math.PI / 2;
+            panel.position.set(x, 3.955, z);
+            this.scene.add(panel);
+          }
+        }
+
+        // Exterior Walls
+        this.addWall(0, -22, 56, 0.4);
+        this.addWall(-28, 0, 0.4, 44);
+        this.addWall(28, 0, 0.4, 44);
+        this.addWall(0, 22, 56, 0.4);
+
+        // Exterior daylight windows (West, North, East)
+        for (let z = -12; z <= 10; z += 7) {
+          const winW = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 1.8), this.mats.windowDaylight);
+          winW.rotation.y = Math.PI / 2;
+          winW.position.set(-27.78, 2.2, z);
+          this.scene.add(winW);
+        }
+        for (let x = -4; x <= 4; x += 8) {
+          const winN = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 1.8), this.mats.windowDaylight);
+          winN.position.set(x, 2.2, -21.78);
+          this.scene.add(winN);
+        }
+
+        // Interior Room Walls with wide doorways
+        // Recepción
+        this.addWall(-8, 14.5, 0.3, 15);
+        this.addWall(8, 14.5, 0.3, 15);
+        this.addWall(-5.5, 7, 5, 0.3);
+        this.addWall(5.5, 7, 5, 0.3);
+
+        // Administración
+        this.addWall(-9, -13.5, 0.3, 17);
+        this.addWall(9, -13.5, 0.3, 17);
+        this.addWall(-6, -5, 6, 0.3);
+        this.addWall(6, -5, 6, 0.3);
+
+        // Call Center
+        this.addWall(-19, -16, 18, 0.3);
+        this.addWall(-19, 14, 18, 0.3);
+        this.addWall(-10, -9, 0.3, 14);
+        this.addWall(-10, 9, 0.3, 10);
+
+        // Soporte TI
+        this.addWall(19, -20, 18, 0.3);
+        this.addWall(19, 0, 18, 0.3);
+        this.addWall(10, -12.25, 0.3, 15.5);
+
+        // Sala de Reuniones
+        this.addWall(19, 1, 18, 0.3);
+        this.addWall(19, 20, 18, 0.3);
+        this.addWall(10, 13, 0.3, 14);
+
+        this.buildReception();
+        this.buildCallCenter();
+        this.buildAdministration();
+        this.buildMeetingRoom();
+        this.buildITSupport();
+      }
+
+      addCarpet(x, z, w, d, mat) {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(x, 0.01, z);
+        m.receiveShadow = true;
+        this.scene.add(m);
+      }
+
+      addPlant(x, z) {
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.45, 10), this.mats.plantPot);
+        pot.position.set(x, 0.225, z);
+        pot.castShadow = true;
+        this.scene.add(pot);
+        const leaf1 = new THREE.Mesh(new THREE.SphereGeometry(0.36, 9, 8), this.mats.plantLeaf);
+        leaf1.scale.set(1, 1.35, 1);
+        leaf1.position.set(x, 0.8, z);
+        leaf1.castShadow = true;
+        this.scene.add(leaf1);
+        this.collisionSystem.addBox(x, z, 0.65, 0.65);
+      }
+
+      addOfficeChair(parentOrScene, x, z, rotY = 0) {
+        const chair = new THREE.Group();
+        chair.position.set(x, 0, z);
+        chair.rotation.y = rotY;
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.24, 0.42, 8), this.mats.metal);
+        base.position.y = 0.21;
+        chair.add(base);
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.48), this.mats.chairBlack);
+        seat.position.y = 0.45;
+        chair.add(seat);
+        const back = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.07), this.mats.chairBlack);
+        back.position.set(0, 0.76, 0.22);
+        chair.add(back);
+        parentOrScene.add(chair);
+      }
+
+      addPhoneAndMug(parent, xOffset, zOffset, includeMug = true) {
+        // Corporate Phone
+        const phone = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.05, 0.2), this.mats.plasticDark);
+        phone.position.set(xOffset, 0.81, zOffset);
+        parent.add(phone);
+        const handset = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.18), this.mats.plasticDark);
+        handset.position.set(xOffset - 0.05, 0.85, zOffset);
+        parent.add(handset);
+
+        if (includeMug) {
+          const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.038, 0.095, 10), this.mats.ceramicWhite);
+          mug.position.set(xOffset + 0.22, 0.83, zOffset + 0.05);
+          parent.add(mug);
+        }
+      }
+
+      buildReception() {
+        this.addSign('RECEPCIÓN', 0, 3.2, 7.2, 0);
+        this.addSign('RECEPCIÓN', 0, 3.2, 6.9, Math.PI);
+        this.addSign('NEXUS CORP TI', 0, 2.6, 21.75, Math.PI, 4.4, 0.95);
+
+        const glass = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.8, 0.08), this.mats.glass);
+        glass.position.set(0, 1.4, 21.7);
+        this.scene.add(glass);
+
+        // Professional wood + stone reception counter
+        const counter = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.08, 1.05), this.mats.woodDesk);
+        counter.position.set(0, 0.54, 11.5);
+        counter.castShadow = true;
+        this.scene.add(counter);
+        this.collisionSystem.addBox(0, 11.5, 4.4, 1.05);
+
+        const counterTop = new THREE.Mesh(new THREE.BoxGeometry(4.55, 0.07, 1.2), this.mats.lightDesk);
+        counterTop.position.set(0, 1.11, 11.5);
+        this.scene.add(counterTop);
+
+        this.addPlant(-6.4, 19);
+        this.addPlant(6.4, 19);
+        this.addPlant(-6.4, 8.6);
+        this.addPlant(6.4, 8.6);
+      }
+
+      buildCallCenter() {
+        this.addSign('CALL CENTER', -10.0, 3.2, 1, Math.PI / 2, 3.2, 0.78);
+
+        // Two realistic rows of 5 workstations with cubicle dividers
+        const coords = [
+          { num: '01', x: -22, z: -9, rot: Math.PI / 2 },
+          { num: '02', x: -22, z: -5, rot: Math.PI / 2 },
+          { num: '03', x: -22, z: -1, rot: Math.PI / 2 },
+          { num: '04', x: -22, z: 3, rot: Math.PI / 2 },
+          { num: '05', x: -22, z: 7, rot: Math.PI / 2 },
+          { num: '06', x: -16.5, z: -9, rot: -Math.PI / 2 },
+          { num: '07', x: -16.5, z: -5, rot: -Math.PI / 2 },
+          { num: '08', x: -16.5, z: -1, rot: -Math.PI / 2 },
+          { num: '09', x: -16.5, z: 3, rot: -Math.PI / 2 },
+          { num: '10', x: -16.5, z: 7, rot: -Math.PI / 2 }
+        ];
+
+        coords.forEach(c => this.createWorkstation(c.num, c.x, c.z, c.rot));
+      }
+
+      createWorkstation(num, x, z, rotY) {
+        const g = new THREE.Group();
+        g.position.set(x, 0, z);
+        g.rotation.y = rotY;
+        this.scene.add(g);
+
+        // Light corporate desk
+        const deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.06, 0.88), this.mats.lightDesk);
+        deskTop.position.set(0, 0.76, 0);
+        deskTop.castShadow = true;
+        deskTop.receiveShadow = true;
+        g.add(deskTop);
+
+        // Drawer unit (cajonera)
+        const drawers = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.72, 0.76), this.mats.drawerBeige);
+        drawers.position.set(-0.6, 0.36, 0);
+        g.add(drawers);
+
+        const legR = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.73, 0.78), this.mats.metal);
+        legR.position.set(0.78, 0.365, 0);
+        g.add(legR);
+
+        // Beige/light-gray cubicle divider behind & side
+        const dividerBack = new THREE.Mesh(new THREE.BoxGeometry(1.74, 1.32, 0.06), this.mats.partition);
+        dividerBack.position.set(0, 0.66, -0.46);
+        g.add(dividerBack);
+
+        const dividerSide = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.32, 0.9), this.mats.partitionTrim);
+        dividerSide.position.set(-0.87, 0.66, -0.02);
+        g.add(dividerSide);
+
+        this.collisionSystem.addBox(x, z, 1.0, 1.8);
+
+        // Black Office Chair
+        this.addOfficeChair(g, 0, 0.68, 0);
+
+        // Monitor with Windows-style blue UI
+        const stand = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.12), this.mats.plasticDark);
+        stand.position.set(0, 0.86, -0.2);
+        g.add(stand);
+
+        let screenTex;
+        if (num === '03') screenTex = this.makeWindowsScreenTexture('SIN CONEXIÓN', 'error');
+        else if (num === '07') screenTex = this.makeWindowsScreenTexture('SIN SEÑAL', 'error');
+        else screenTex = this.makeWindowsScreenTexture('', 'normal');
+
+        const monitorBezel = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.44, 0.04), this.mats.plasticDark);
+        monitorBezel.position.set(0, 1.13, -0.21);
+        g.add(monitorBezel);
+
+        const monitor = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.38), new THREE.MeshBasicMaterial({ map: screenTex }));
+        monitor.position.set(0, 1.13, -0.188);
+        g.add(monitor);
+        this.registerInteractable(monitor, `monitor_puesto_${num}`, `Monitor Puesto ${num}`, 'monitor');
+        if (num === '03') this.stateObjects.monitor03 = monitor;
+        if (num === '07') this.stateObjects.monitor07 = monitor;
+
+        // PC Tower
+        const pc = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.44, 0.44), this.mats.plasticDark);
+        pc.position.set(0.62, 1.01, -0.1);
+        g.add(pc);
+        this.registerInteractable(pc, `pc_puesto_${num}`, `PC Puesto ${num}`, 'pc');
+
+        // Ethernet Cable
+        const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.34, 8), this.mats.cableBlue);
+        if (num === '03') {
+          cable.position.set(0.62, 0.86, 0.22);
+          cable.rotation.x = 0.7;
+          this.stateObjects.cable03 = cable;
+        } else {
+          cable.position.set(0.62, 0.94, -0.34);
+          cable.rotation.x = Math.PI / 2;
+        }
+        g.add(cable);
+        this.registerInteractable(cable, `cable_puesto_${num}`, `Cable Ethernet Puesto ${num}`, 'cable');
+
+        // Keyboard, Mouse, Phone, Post-it
+        const kb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.025, 0.14), this.mats.plasticDark);
+        kb.position.set(-0.05, 0.805, 0.14);
+        g.add(kb);
+        this.registerInteractable(kb, `kb_puesto_${num}`, `Teclado Puesto ${num}`, 'teclado');
+
+        const mouse = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.025, 0.1), this.mats.plasticDark);
+        mouse.position.set(0.26, 0.805, 0.14);
+        g.add(mouse);
+
+        this.addPhoneAndMug(g, -0.58, -0.15, num === '01' || num === '03' || num === '06');
+
+        // Headset
+        const headset = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.018, 6, 12, Math.PI), this.mats.darkFurniture);
+        headset.position.set(-0.55, 0.85, 0.16);
+        g.add(headset);
+        this.registerInteractable(headset, `headset_puesto_${num}`, `Headset Puesto ${num}`, 'headset');
+
+        // Post-it note on divider
+        const postIt = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.09), this.mats.postItYellow);
+        postIt.position.set(0.35, 1.15, -0.428);
+        g.add(postIt);
+
+        // Station Number Plate
+        const plateMat = new THREE.MeshBasicMaterial({ map: this.makeSignTexture(`PUESTO ${num}`, '#f4f6f8', '#1e3a5f', 256, 64, 30) });
+        const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.14), plateMat);
+        plate.position.set(0, 1.42, -0.425);
+        g.add(plate);
+      }
+
+      buildAdministration() {
+        this.addSign('ADMINISTRACIÓN', 0, 3.2, -5.2, 0);
+
+        const adminDesks = [
+          { id: '01', x: -4, z: -12 },
+          { id: '02', x: -4, z: -17 },
+          { id: '03', x: 4, z: -10 }
+        ];
+
+        adminDesks.forEach(d => {
+          const g = new THREE.Group();
+          g.position.set(d.x, 0, d.z);
+          this.scene.add(g);
+
+          const deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.06, 0.9), this.mats.woodDesk);
+          deskTop.position.set(0, 0.76, 0);
+          deskTop.castShadow = true;
+          g.add(deskTop);
+
+          const drawers = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.72, 0.78), this.mats.drawerBeige);
+          drawers.position.set(-0.62, 0.36, 0);
+          g.add(drawers);
+
+          this.collisionSystem.addBox(d.x, d.z, 1.8, 0.9);
+          this.addOfficeChair(g, 0, 0.72, 0);
+
+          const pc = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.45, 0.44), this.mats.plasticDark);
+          pc.position.set(0.65, 1.01, 0);
+          g.add(pc);
+          this.registerInteractable(pc, `pc_admin_${d.id}`, `PC Admin ${d.id}`, 'pc');
+
+          const monTex = this.makeWindowsScreenTexture(d.id === '01' ? 'CPU 98% LENTO' : '', d.id === '01' ? 'warn' : 'normal');
+          const monBezel = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.44, 0.04), this.mats.plasticDark);
+          monBezel.position.set(0, 1.13, -0.18);
+          g.add(monBezel);
+          const mon = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.38), new THREE.MeshBasicMaterial({ map: monTex }));
+          mon.position.set(0, 1.13, -0.158);
+          g.add(mon);
+          this.registerInteractable(mon, `monitor_admin_${d.id}`, `Monitor Admin ${d.id}`, 'monitor');
+          if (d.id === '01') this.stateObjects.monitorAdmin01 = mon;
+
+          this.addPhoneAndMug(g, -0.58, -0.1, true);
+        });
+
+        // Printer
+        const printerStand = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.75, 0.9), this.mats.drawerBeige);
+        printerStand.position.set(4.5, 0.375, -16);
+        this.scene.add(printerStand);
+        const printer = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.42, 0.65), this.mats.plasticLight);
+        printer.position.set(4.5, 0.96, -16);
+        this.scene.add(printer);
+        this.collisionSystem.addBox(4.5, -16, 1.1, 0.9);
+        this.registerInteractable(printer, 'printer_admin', 'Impresora Administración', 'impresora');
+
+        // Archivadores
+        for (let i = 0; i < 3; i++) {
+          const cab = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.65, 0.65), this.mats.metal);
+          cab.position.set(-7.5 + i * 1.1, 0.825, -21);
+          this.scene.add(cab);
+          this.collisionSystem.addBox(-7.5 + i * 1.1, -21, 0.8, 0.65);
+        }
+        this.addPlant(7.5, -20.5);
+      }
+
+      buildMeetingRoom() {
+        this.addSign('SALA DE REUNIONES', 10.0, 3.2, 4, -Math.PI / 2, 3.6, 0.78);
+
+        const table = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.08, 2.1), this.mats.woodDesk);
+        table.position.set(19, 0.76, 11);
+        table.castShadow = true;
+        this.scene.add(table);
+        const tableBase = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.72, 1.2), this.mats.darkFurniture);
+        tableBase.position.set(19, 0.36, 11);
+        this.scene.add(tableBase);
+        this.collisionSystem.addBox(19, 11, 4.4, 2.1);
+
+        for (let x = 17.5; x <= 20.5; x += 1.5) {
+          this.addOfficeChair(this.scene, x, 9.45, Math.PI);
+          this.addOfficeChair(this.scene, x, 12.55, 0);
+        }
+
+        // TV corporativa
+        const tvFrame = new THREE.Mesh(new THREE.BoxGeometry(3.3, 1.9, 0.08), this.mats.plasticDark);
+        tvFrame.position.set(27.65, 2.1, 11);
+        tvFrame.rotation.y = -Math.PI / 2;
+        this.scene.add(tvFrame);
+
+        const tvTex = this.makeWindowsScreenTexture('SIN SEÑAL HDMI', 'error');
+        const tv = new THREE.Mesh(new THREE.PlaneGeometry(3.12, 1.74), new THREE.MeshBasicMaterial({ map: tvTex }));
+        tv.position.set(27.6, 2.1, 11);
+        tv.rotation.y = -Math.PI / 2;
+        this.scene.add(tv);
+        this.registerInteractable(tv, 'tv_reuniones', 'TV Sala de Reuniones', 'tv');
+        this.stateObjects.tvReuniones = tv;
+
+        const laptop = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.03, 0.3), this.mats.metal);
+        laptop.position.set(18.5, 0.815, 11);
+        this.scene.add(laptop);
+
+        const hdmiBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.09, 0.22), this.mats.darkFurniture);
+        hdmiBox.position.set(19.6, 0.845, 11);
+        this.scene.add(hdmiBox);
+        this.registerInteractable(hdmiBox, 'hdmi_reuniones', 'Sistema HDMI', 'hdmi');
+
+        this.addPlant(26.5, 2.5);
+        this.addPlant(26.5, 18.5);
+      }
+
+      buildITSupport() {
+        this.addSign('SOPORTE TI', 10.0, 3.2, -2.5, -Math.PI / 2, 3.2, 0.78);
+
+        // Escritorio de madera clara (referencia Soporte TI)
+        const g = new THREE.Group();
+        g.position.set(15, 0, -10);
+        this.scene.add(g);
+
+        const deskTop = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.07, 1.0), this.mats.woodDesk);
+        deskTop.position.set(0, 0.76, 0);
+        deskTop.castShadow = true;
+        g.add(deskTop);
+
+        const drawers = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.72, 0.85), this.mats.drawerBeige);
+        drawers.position.set(-0.9, 0.36, 0);
+        g.add(drawers);
+
+        this.collisionSystem.addBox(15, -10, 2.4, 1.0);
+        this.addOfficeChair(g, 0, 0.78, 0);
+
+        // Monitor + PC + teclado + mouse + teléfono + taza
+        const monBezel = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.45, 0.04), this.mats.plasticDark);
+        monBezel.position.set(0, 1.14, -0.2);
+        g.add(monBezel);
+        const monScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.69, 0.39), new THREE.MeshBasicMaterial({ map: this.makeWindowsScreenTexture('', 'normal') }));
+        monScreen.position.set(0, 1.14, -0.178);
+        g.add(monScreen);
+
+        const pcTI = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.46, 0.45), this.mats.plasticDark);
+        pcTI.position.set(0.82, 1.02, -0.1);
+        g.add(pcTI);
+
+        const kbTI = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.025, 0.14), this.mats.plasticDark);
+        kbTI.position.set(-0.05, 0.81, 0.16);
+        g.add(kbTI);
+
+        const mouseTI = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.025, 0.1), this.mats.plasticDark);
+        mouseTI.position.set(0.26, 0.81, 0.16);
+        g.add(mouseTI);
+
+        this.addPhoneAndMug(g, -0.7, 0.05, true);
+
+        // Router & Switch on Tech Desk
+        const router = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.11, 0.3), this.mats.darkFurniture);
+        router.position.set(14.3, 0.85, -10.3);
+        this.scene.add(router);
+        this.registerInteractable(router, 'router_ti', 'Router Principal Soporte TI', 'router');
+
+        const sw = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.1, 0.3), this.mats.metal);
+        sw.position.set(15.2, 0.85, -10.3);
+        this.scene.add(sw);
+        this.registerInteractable(sw, 'switch_ti', 'Switch de Red', 'switch');
+
+        // Pizarra blanca en pared con Pasos recomendados
+        const wb = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.7), new THREE.MeshBasicMaterial({ map: this.makeWhiteboardTexture() }));
+        wb.position.set(19, 2.1, -19.75);
+        this.scene.add(wb);
+
+        // Archivadores Soporte TI
+        for (let i = 0; i < 2; i++) {
+          const cab = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.65, 0.65), this.mats.metal);
+          cab.position.set(12 + i * 1.1, 0.825, -19.2);
+          this.scene.add(cab);
+          this.collisionSystem.addBox(12 + i * 1.1, -19.2, 0.85, 0.65);
+        }
+
+        // Server Racks with subtle green LEDs
+        for (let i = 0; i < 3; i++) {
+          const rack = new THREE.Mesh(new THREE.BoxGeometry(1.05, 2.4, 0.95), this.mats.darkFurniture);
+          rack.position.set(24.5, 1.2, -16 + i * 2.2);
+          this.scene.add(rack);
+          this.collisionSystem.addBox(24.5, -16 + i * 2.2, 1.05, 0.95);
+          this.registerInteractable(rack, `server_rack_${i + 1}`, `Rack Servidor 0${i + 1}`, 'servidor');
+
+          const led = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.25), this.mats.greenLed);
+          led.position.set(23.96, 1.8, -16 + i * 2.2);
+          this.scene.add(led);
+          this.animatedLEDs.push(led);
+        }
+
+        this.addPlant(26.5, -18.5);
+      }
+
+      applyTicketAction(action) {
+        if (action === 'connect_cable_03' && this.stateObjects.cable03) {
+          this.stateObjects.cable03.position.set(0.62, 0.94, -0.34);
+          this.stateObjects.cable03.rotation.x = Math.PI / 2;
+          this.stateObjects.cable03.material = this.mats.greenLed;
+        }
+        if (action === 'restore_monitor_03' && this.stateObjects.monitor03) {
+          const tex = this.makeWindowsScreenTexture('CONEXIÓN RESTAURADA', 'normal');
+          this.stateObjects.monitor03.material = new THREE.MeshBasicMaterial({ map: tex });
+        }
+        if (action === 'restore_monitor_07' && this.stateObjects.monitor07) {
+          const tex = this.makeWindowsScreenTexture('SEÑAL ACTIVA', 'normal');
+          this.stateObjects.monitor07.material = new THREE.MeshBasicMaterial({ map: tex });
+        }
+        if (action === 'restore_admin_01' && this.stateObjects.monitorAdmin01) {
+          const tex = this.makeWindowsScreenTexture('RENDIMIENTO ÓPTIMO', 'normal');
+          this.stateObjects.monitorAdmin01.material = new THREE.MeshBasicMaterial({ map: tex });
+        }
+        if (action === 'restore_tv' && this.stateObjects.tvReuniones) {
+          const tex = this.makeWindowsScreenTexture('PRESENTACIÓN ACTIVA', 'normal');
+          this.stateObjects.tvReuniones.material = new THREE.MeshBasicMaterial({ map: tex });
+        }
+      }
+
+      resetInteractiveStates() {
+        if (this.stateObjects.cable03) {
+          this.stateObjects.cable03.position.set(0.62, 0.86, 0.22);
+          this.stateObjects.cable03.rotation.x = 0.7;
+          this.stateObjects.cable03.material = this.mats.cableBlue;
+        }
+        if (this.stateObjects.monitor03) {
+          this.stateObjects.monitor03.material = new THREE.MeshBasicMaterial({ map: this.makeWindowsScreenTexture('SIN CONEXIÓN', 'error') });
+        }
+        if (this.stateObjects.monitor07) {
+          this.stateObjects.monitor07.material = new THREE.MeshBasicMaterial({ map: this.makeWindowsScreenTexture('SIN SEÑAL', 'error') });
+        }
+        if (this.stateObjects.monitorAdmin01) {
+          this.stateObjects.monitorAdmin01.material = new THREE.MeshBasicMaterial({ map: this.makeWindowsScreenTexture('CPU 98% LENTO', 'warn') });
+        }
+        if (this.stateObjects.tvReuniones) {
+          this.stateObjects.tvReuniones.material = new THREE.MeshBasicMaterial({ map: this.makeWindowsScreenTexture('SIN SEÑAL HDMI', 'error') });
+        }
+      }
+
+      update(time) {
+        this.animatedLEDs.forEach((led, idx) => {
+          const on = Math.sin(time * 3.5 + idx * 1.7) > 0;
+          led.material.emissiveIntensity = on ? 0.9 : 0.2;
+        });
+      }
+    }
+
+    // =========================================================================
+    // CLASE: InteractionSystem (Raycaster + Rayo celeste desde mano derecha)
+    // =========================================================================
+    class InteractionSystem {
+      constructor(camera, world, game) {
+        this.camera = camera;
+        this.world = world;
+        this.game = game;
+        this.raycaster = new THREE.Raycaster();
+        this.maxDistance = 2.6;
+        this.currentTarget = null;
+        this.rayFlashTimer = 0;
+
+        // Thin luminous light-blue ray from right hand to targeted object
+        const rayGeo = new THREE.CylinderGeometry(0.0045, 0.0045, 1, 6);
+        rayGeo.translate(0, 0.5, 0);
+        rayGeo.rotateX(Math.PI / 2);
+        const rayMat = new THREE.MeshBasicMaterial({
+          color: 0x55c7f3,
+          transparent: true,
+          opacity: 0.78
+        });
+        this.rayMesh = new THREE.Mesh(rayGeo, rayMat);
+        this.rayMesh.visible = false;
+        this.game.scene.add(this.rayMesh);
+
+        this._startVec = new THREE.Vector3();
+      }
+
+      update(dt) {
+        this.raycaster.setFromCamera(new THREE.Vector2(0, 0), this.camera);
+        const hits = this.raycaster.intersectObjects(this.world.interactables, false);
+        const crosshair = document.getElementById('crosshair');
+        const prompt = document.getElementById('interact-prompt');
+        const keyText = document.getElementById('interact-key-text');
+        const subText = document.getElementById('interact-sub-text');
+
+        if (this.rayFlashTimer > 0) this.rayFlashTimer = Math.max(0, this.rayFlashTimer - dt);
+
+        if (hits.length > 0 && hits[0].distance <= this.maxDistance) {
+          this.currentTarget = hits[0].object;
+          const info = this.currentTarget.userData.interactable;
+          crosshair.classList.add('active');
+          prompt.style.display = 'block';
+
+          const activeTicket = this.game.ticketManager.getActiveTicket();
+          const step = activeTicket ? activeTicket.getCurrentStep() : null;
+          if (step && step.targetId === info.id && step.prompt) {
+            keyText.textContent = step.prompt;
+          } else {
+            keyText.textContent = '[E] Interactuar';
+          }
+          subText.textContent = info.label;
+
+          // Update thin light-blue ray from right finger to hit point
+          this.game.handController.getRightFingerWorldPosition(this._startVec);
+          const dist = this._startVec.distanceTo(hits[0].point);
+          this.rayMesh.position.copy(this._startVec);
+          this.rayMesh.lookAt(hits[0].point);
+          this.rayMesh.scale.set(1, 1, dist);
+          this.rayMesh.visible = true;
+        } else {
+          this.currentTarget = null;
+          crosshair.classList.remove('active');
+          prompt.style.display = 'none';
+          this.rayMesh.visible = false;
+        }
+      }
+
+      interact() {
+        if (!this.currentTarget) return;
+        this.game.handController.triggerInteract();
+        this.rayFlashTimer = 0.25;
+
+        const info = this.currentTarget.userData.interactable;
+        const ticket = this.game.ticketManager.getActiveTicket();
+
+        if (!ticket) {
+          this.game.showToast('Acepta un ticket en la tablet [TAB] primero.', 'error');
+          return;
+        }
+
+        const step = ticket.getCurrentStep();
+        if (!step) return;
+
+        if (step.type === 'reach') {
+          this.game.showToast(`Primero dirígete al área indicada: ${ticket.area}`, 'error');
+          this.game.scoreManager.addWrongAction();
+          return;
+        }
+
+        if (step.targetId === info.id) {
+          if (step.type === 'modal') {
+            this.game.openDiagnosticModal(ticket, step.modalType);
+          } else {
+            this.game.ticketManager.completeCurrentStep(ticket);
+          }
+        } else {
+          this.game.scoreManager.addWrongAction();
+          this.game.showToast(`Elemento incorrecto (${info.label}). (-50 pts)`, 'error');
+        }
+      }
+    }
+
+    // =========================================================================
+    // CLASE: TabletUI
+    // =========================================================================
+    class TabletUI {
+      constructor(game) {
+        this.game = game;
+        this.isOpen = false;
+        this.overlay = document.getElementById('tablet-overlay');
+        this.bindEvents();
+      }
+
+      bindEvents() {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+            this.render();
+          });
+        });
+
+        document.getElementById('btn-close-tablet').addEventListener('click', () => this.close());
+      }
+
+      toggle() {
+        if (this.isOpen) this.close();
+        else this.open();
+      }
+
+      open() {
+        this.isOpen = true;
+        this.overlay.classList.remove('hidden');
+        this.game.fpsController.unlock();
+        this.render();
+      }
+
+      close() {
+        this.isOpen = false;
+        this.overlay.classList.add('hidden');
+        this.game.fpsController.lock();
+      }
+
+      render() {
+        this.renderTickets();
+        this.renderObjectives();
+        this.renderProgress();
+        this.renderMap();
+      }
+
+      renderTickets() {
+        const container = document.getElementById('tab-tickets');
+        const tickets = this.game.ticketManager.tickets;
+        container.innerHTML = '<h3 style="color:#f4f6f8; margin-bottom:14px;">Tickets de Soporte</h3>';
+
+        tickets.forEach(t => {
+          const item = document.createElement('div');
+          item.className = `ticket-item ${t.status === 'resolved' ? 'resolved' : ''}`;
+
+          const statusClass = t.status === 'resolved' ? 'status-resolved' : t.status === 'active' ? 'status-active' : 'status-pending';
+          const statusLabel = t.status === 'resolved' ? 'RESUELTO' : t.status === 'active' ? 'EN PROCESO' : 'PENDIENTE';
+
+          item.innerHTML = `
+            <div>
+              <div class="ticket-meta">Ticket #${t.id} · Área: ${t.area}</div>
+              <div class="ticket-title">${t.title}</div>
+              <div class="ticket-desc">${t.description}</div>
+            </div>
+            <div style="text-align:right; min-width:145px;">
+              <div style="margin-bottom:8px;"><span class="status-pill ${statusClass}">${statusLabel}</span></div>
+              ${t.status === 'pending' ? `<button class="btn btn-primary btn-sm" data-accept="${t.id}">ACEPTAR TICKET</button>` : ''}
+            </div>
+          `;
+          container.appendChild(item);
+        });
+
+        container.querySelectorAll('[data-accept]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.game.ticketManager.acceptTicket(btn.dataset.accept);
+            this.render();
+          });
+        });
+      }
+
+      renderObjectives() {
+        const container = document.getElementById('tab-objetivos');
+        const active = this.game.ticketManager.getActiveTicket();
+        let html = `<h3 style="color:#f4f6f8; margin-bottom:12px;">Objetivo Actual</h3>`;
+        html += `<div class="instr-box" style="margin-bottom:16px; border-left:4px solid #62a9db;"><strong>${this.game.objectiveManager.getObjective()}</strong></div>`;
+        if (active) {
+          html += `<h4 style="color:#b6cde3; margin-bottom:8px;">Pasos del Ticket #${active.id}</h4>`;
+          active.steps.forEach((s, idx) => {
+            const done = idx < active.currentStepIndex;
+            const cur = idx === active.currentStepIndex;
+            html += `<div style="padding:7px 10px; margin-bottom:6px; border-radius:6px; background:rgba(33,46,65,0.75); color:${done ? '#4ade80' : cur ? '#8cc9f0' : '#94a3b8'};">${done ? '✓' : cur ? '▶' : '○'} ${s.objective}</div>`;
+          });
+        }
+        container.innerHTML = html;
+      }
+
+      renderProgress() {
+        const container = document.getElementById('tab-progreso');
+        const resolvedCount = this.game.ticketManager.tickets.filter(t => t.status === 'resolved').length;
+        const total = this.game.ticketManager.tickets.length;
+        container.innerHTML = `
+          <h3 style="color:#f4f6f8; margin-bottom:14px;">Progreso del Técnico</h3>
+          <div class="summary-stats">
+            <div class="summary-stat"><span>Nivel Actual</span><strong>${this.game.levelManager.currentLevel}</strong></div>
+            <div class="summary-stat"><span>Puntuación</span><strong>${this.game.scoreManager.score}</strong></div>
+            <div class="summary-stat"><span>Errores Cometidos</span><strong>${this.game.scoreManager.errors}</strong></div>
+            <div class="summary-stat"><span>Tickets Resueltos</span><strong>${resolvedCount} / ${total}</strong></div>
+          </div>
+        `;
+      }
+
+      renderMap() {
+        const canvas = document.getElementById('tablet-map-canvas');
+        this.game.drawMapOnCanvas(canvas, true);
+      }
+    }
+
+    // =========================================================================
+    // CLASE: Game (Orquestador Principal)
+    // =========================================================================
+    class Game {
+      constructor() {
+        this.state = 'menu';
+        this.canvas = document.getElementById('game-canvas');
+
+        this.scene = new THREE.Scene();
+        this.scene.background = new THREE.Color(0xd8d5cf);
+        this.scene.fog = new THREE.Fog(0xd8d5cf, 38, 78);
+
+        this.camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.08, 90);
+        this.scene.add(this.camera);
+
+        this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.renderer.shadowMap.enabled = true;
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = 0.88;
+        this.renderer.outputEncoding = THREE.sRGBEncoding;
+
+        this.collisionSystem = new CollisionSystem();
+        this.world = new World(this.scene, this.collisionSystem);
+        this.fpsController = new FPSController(this.camera, this.canvas);
+        this.fpsController.game = this;
+        this.handController = new HandController(this.camera);
+        this.player = new Player(this.camera, this.collisionSystem, this.handController, this.fpsController);
+
+        this.scoreManager = new ScoreManager();
+        this.objectiveManager = new ObjectiveManager();
+        this.ticketManager = new TicketManager(this);
+        this.levelManager = new LevelManager(this);
+        this.interactionSystem = new InteractionSystem(this.camera, this.world, this);
+        this.tabletUI = new TabletUI(this);
+
+        this.clock = new THREE.Clock();
+        this.bindUIEvents();
+        this.populateLevelsMenu();
+        this.animate();
+      }
+
+      bindUIEvents() {
+        window.addEventListener('resize', () => {
+          this.camera.aspect = window.innerWidth / window.innerHeight;
+          this.camera.updateProjectionMatrix();
+          this.renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        document.getElementById('btn-start').addEventListener('click', () => {
+          document.getElementById('menu-screen').classList.add('hidden');
+          this.levelManager.startLevel(1);
+        });
+
+        document.getElementById('btn-levels').addEventListener('click', () => {
+          document.getElementById('menu-screen').classList.add('hidden');
+          document.getElementById('levels-screen').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-instructions').addEventListener('click', () => {
+          document.getElementById('menu-screen').classList.add('hidden');
+          document.getElementById('instructions-screen').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-back-from-levels').addEventListener('click', () => {
+          document.getElementById('levels-screen').classList.add('hidden');
+          document.getElementById('menu-screen').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-back-from-instructions').addEventListener('click', () => {
+          document.getElementById('instructions-screen').classList.add('hidden');
+          document.getElementById('menu-screen').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-next-level').addEventListener('click', () => {
+          document.getElementById('level-complete-screen').classList.add('hidden');
+          this.levelManager.startLevel(this.levelManager.currentLevel + 1);
+        });
+
+        document.getElementById('btn-complete-menu').addEventListener('click', () => {
+          document.getElementById('level-complete-screen').classList.add('hidden');
+          document.getElementById('menu-screen').classList.remove('hidden');
+          this.state = 'menu';
+        });
+
+        const lockAction = () => {
+          if (this.state === 'playing' && !this.tabletUI.isOpen && document.getElementById('diag-modal').classList.contains('hidden')) {
+            this.fpsController.lock();
+          }
+        };
+        this.canvas.addEventListener('click', lockAction);
+        document.getElementById('pointer-lock-banner').addEventListener('click', lockAction);
+
+        document.getElementById('btn-close-diag').addEventListener('click', () => {
+          document.getElementById('diag-modal').classList.add('hidden');
+          this.fpsController.lock();
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (this.state !== 'playing') return;
+
+          if (e.code === 'Tab') {
+            e.preventDefault();
+            if (!document.getElementById('diag-modal').classList.contains('hidden')) return;
+            this.tabletUI.toggle();
+          }
+
+          if (e.code === 'KeyE' && !this.tabletUI.isOpen && this.fpsController.isLocked) {
+            this.interactionSystem.interact();
+          }
+        });
+      }
+
+      populateLevelsMenu() {
+        const grid = document.getElementById('levels-grid');
+        grid.innerHTML = '';
+        this.levelManager.levels.forEach(lvl => {
+          const card = document.createElement('div');
+          card.className = 'level-card';
+          card.innerHTML = `
+            <div class="lvl-num">Escenario 0${lvl.num}</div>
+            <div class="lvl-name">${lvl.name}</div>
+            <div class="lvl-desc">${lvl.desc}</div>
+          `;
+          card.addEventListener('click', () => {
+            document.getElementById('levels-screen').classList.add('hidden');
+            this.levelManager.startLevel(lvl.num);
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      startPlayState() {
+        this.state = 'playing';
+        document.getElementById('hud').classList.remove('hidden');
+        document.getElementById('pointer-lock-banner').classList.remove('hidden');
+        this.fpsController.lock();
+      }
+
+      exitPointerLock() {
+        this.fpsController.unlock();
+      }
+
+      openDiagnosticModal(ticket, modalType) {
+        this.fpsController.unlock();
+        const modal = document.getElementById('diag-modal');
+        const title = document.getElementById('diag-title');
+        const desc = document.getElementById('diag-desc');
+        const stageReview = document.getElementById('diag-stage-review');
+        const stageDetails = document.getElementById('diag-stage-details');
+        const bars = document.getElementById('diag-bars');
+        const actions = document.getElementById('diag-actions');
+
+        stageReview.classList.remove('hidden');
+        stageDetails.classList.add('hidden');
+
+        if (modalType === 'pc_slow') {
+          title.textContent = 'Diagnóstico';
+          desc.textContent = 'Equipo Admin 01 seleccionado. Inicia la revisión del sistema para ver el estado de recursos.';
+
+          bars.innerHTML = `
+            <div class="diag-bar-row">
+              <div class="diag-bar-header"><span>CPU (backup_corrupto.exe)</span><span>96%</span></div>
+              <div class="diag-bar-track"><div class="diag-bar-fill bar-red" style="width:96%"></div></div>
+            </div>
+            <div class="diag-bar-row">
+              <div class="diag-bar-header"><span>RAM</span><span>78%</span></div>
+              <div class="diag-bar-track"><div class="diag-bar-fill bar-yellow" style="width:78%"></div></div>
+            </div>
+            <div class="diag-bar-row">
+              <div class="diag-bar-header"><span>Disco</span><span>42%</span></div>
+              <div class="diag-bar-track"><div class="diag-bar-fill bar-green" style="width:42%"></div></div>
+            </div>
+          `;
+
+          actions.innerHTML = `
+            <button class="btn btn-sm" data-diag="wrong">Finalizar proceso del sistema (explorer.exe)</button>
+            <button class="btn btn-primary btn-sm" data-diag="correct">Finalizar backup_corrupto.exe y limpiar caché</button>
+            <button class="btn btn-sm" data-diag="wrong">Desactivar adaptador de red Ethernet</button>
+          `;
+        }
+
+        document.getElementById('btn-diag-review').onclick = () => {
+          stageReview.classList.add('hidden');
+          stageDetails.classList.remove('hidden');
+        };
+
+        actions.querySelectorAll('[data-diag]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.diag === 'correct') {
+              modal.classList.add('hidden');
+              this.showToast('Proceso anómalo finalizado. Estado del equipo normalizado.', 'success');
+              this.ticketManager.completeCurrentStep(ticket);
+              this.fpsController.lock();
+            } else {
+              this.scoreManager.addWrongAction();
+              this.showToast('Acción incorrecta en el diagnóstico. (-50 pts)', 'error');
+            }
+          });
+        });
+
+        modal.classList.remove('hidden');
+      }
+
+      showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+
+      drawMapOnCanvas(canvas, large = false) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const toX = wx => ((wx + 30) / 60) * w;
+        const toY = wz => ((wz + 25) / 50) * h;
+        const toW = ww => (ww / 60) * w;
+        const toH = wh => (wh / 50) * h;
+
+        const drawRoom = (x, z, rw, rd, color, label) => {
+          ctx.fillStyle = color;
+          ctx.fillRect(toX(x), toY(z), toW(rw), toH(rd));
+          ctx.strokeStyle = 'rgba(154, 184, 218, 0.5)';
+          ctx.lineWidth = large ? 1.5 : 1;
+          ctx.strokeRect(toX(x), toY(z), toW(rw), toH(rd));
+          ctx.fillStyle = '#e2ebf5';
+          ctx.font = large ? 'bold 12px Segoe UI' : 'bold 7.5px Segoe UI';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, toX(x + rw / 2), toY(z + rd / 2) + 3);
+        };
+
+        drawRoom(-28, -16, 18, 30, 'rgba(98, 169, 219, 0.16)', 'CALL CENTER');
+        drawRoom(-9, -22, 18, 17, 'rgba(130, 155, 190, 0.18)', 'ADMIN');
+        drawRoom(10, -20, 18, 20, 'rgba(110, 165, 150, 0.18)', 'SOPORTE TI');
+        drawRoom(10, 1, 18, 19, 'rgba(145, 135, 185, 0.18)', 'REUNIONES');
+        drawRoom(-8, 7, 16, 15, 'rgba(165, 175, 190, 0.15)', 'RECEPCIÓN');
+
+        // Active ticket waypoint
+        const active = this.ticketManager.getActiveTicket();
+        if (active && active.targetPos) {
+          const tx = toX(active.targetPos.x);
+          const ty = toY(active.targetPos.z);
+          ctx.beginPath();
+          ctx.arc(tx, ty, large ? 7 : 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fill();
+        }
+
+        // Player arrow (light blue / white)
+        const px = toX(this.camera.position.x);
+        const py = toY(this.camera.position.z);
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(-this.fpsController.yaw);
+        ctx.beginPath();
+        ctx.moveTo(0, large ? -9 : -5);
+        ctx.lineTo(large ? 6 : 3.5, large ? 7 : 4);
+        ctx.lineTo(0, large ? 3 : 2);
+        ctx.lineTo(large ? -6 : -3.5, large ? 7 : 4);
+        ctx.closePath();
+        ctx.fillStyle = '#f4f6f8';
+        ctx.strokeStyle = '#62a9db';
+        ctx.lineWidth = 1.5;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      animate() {
+        requestAnimationFrame(() => this.animate());
+        const dt = Math.min(this.clock.getDelta(), 0.05);
+        const elapsed = this.clock.elapsedTime;
+
+        if (this.state === 'playing') {
+          this.player.update(dt);
+          this.scoreManager.tick(dt);
+          this.ticketManager.update(this.camera.position);
+          this.interactionSystem.update(dt);
+          document.getElementById('hud-area-name').textContent = this.player.getCurrentAreaName();
+          this.drawMapOnCanvas(document.getElementById('minimap-canvas'), false);
+        }
+
+        this.world.update(elapsed);
+        this.renderer.render(this.scene, this.camera);
+      }
+    }
+
+    // Inicializar juego
+    window.addEventListener('DOMContentLoaded', () => {
+      window.game = new Game();
     });
   </script>
-
 </body>
 </html>
